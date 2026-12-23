@@ -266,8 +266,10 @@ const BEARING_FLAVOR = {
   ground: 'Bahay Kubo rooftops. Plenty of sky left up there.',
   monuments: 'Clearing Rizal Park and Quezon Memorial. Rising steady.',
   skyline: 'High above the Makati & BGC skyline. Rare air!',
-  atmosphere: 'Soaring past Mt. Apo and the Philippine Eagle. Stratospheric!',
-  cosmos: 'You broke orbit into deep space. Legendary Pinoy trivia brain!',
+  atmosphere: 'Soaring past Mt. Apo and the Fiesta Balloon. Stratospheric!',
+  cosmos: 'You broke orbit past the Moon and ringed planets!',
+  deepspace: 'Cruising past comets and glowing nebulae in deep space!',
+  galaxy: 'Event Horizon reached! Legendary cosmic trivia brain!',
 };
 
 export function BearingCard({ totalAltitude }) {

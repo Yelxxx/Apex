@@ -2,14 +2,17 @@ import React from 'react';
 import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/prompts';
 import { formatAltitude, getTierForAltitude } from '../utils/scoring';
 
-// Maps altitude (meters) smoothly to 0..1 progress across the 5 tiers
+// Maps altitude (meters) smoothly to 0..1 progress across ALL 7 tiers (0m -> 250km+ with no early cap!)
 export function altitudeToProgress(altitude) {
   if (altitude <= 0) return 0;
-  if (altitude < 100) return (altitude / 100) * 0.18;
-  if (altitude < 500) return 0.18 + ((altitude - 100) / 400) * 0.2;
-  if (altitude < 2000) return 0.38 + ((altitude - 500) / 1500) * 0.22;
-  if (altitude < 50000) return 0.6 + ((altitude - 2000) / 48000) * 0.25;
-  return Math.min(1, 0.85 + ((altitude - 50000) / 50000) * 0.15);
+  if (altitude < 100) return (altitude / 100) * 0.11;
+  if (altitude < 450) return 0.11 + ((altitude - 100) / 350) * 0.11;
+  if (altitude < 1500) return 0.22 + ((altitude - 450) / 1050) * 0.12;
+  if (altitude < 8000) return 0.34 + ((altitude - 1500) / 6500) * 0.16;
+  if (altitude < 30000) return 0.5 + ((altitude - 8000) / 22000) * 0.18;
+  if (altitude < 80000) return 0.68 + ((altitude - 30000) / 50000) * 0.17;
+  // Asymptotic curve beyond 80km so 80km, 120km, 200km+ keep visibly climbing past the Galaxy & Black Hole!
+  return Math.min(0.995, 0.85 + 0.145 * (1 - Math.exp(-(altitude - 80000) / 95000)));
 }
 
 // Organic hand-distributed pixel stars (no uniform polka-dot grid!)
@@ -50,7 +53,12 @@ const ORGANIC_STARS = [
   { x: 82, y: 73, s: 2, c: '#fef08a', tw: false },
 ];
 
-export default function AscentScene({ altitude, activeRarity, theme = 'dark' }) {
+export default function AscentScene({
+  altitude,
+  activeRarity,
+  theme = 'dark',
+  opponent = null, // { name, altitude, activeRarity } when in Versus mode
+}) {
   const tier = getTierForAltitude(altitude);
   const progress = altitudeToProgress(altitude);
   const isDay = theme === 'light';
@@ -62,9 +70,19 @@ export default function AscentScene({ altitude, activeRarity, theme = 'dark' }) 
         ? '#f97316'
         : '#38bdf8';
 
-  const cameraPanVh = progress * 320;
-  const kiteBottomVh = 34 + progress * 344;
+  const oppProgress = opponent ? altitudeToProgress(opponent.altitude) : 0;
+  const oppGlowColor =
+    opponent?.activeRarity && RARITY_CONFIG[opponent.activeRarity]
+      ? RARITY_CONFIG[opponent.activeRarity].color
+      : '#ff3b5c';
+
+  // World total height is 680vh (Ground -> Monuments -> Skyline -> Atmosphere -> Cosmos -> Deep Space -> Galaxy!)
+  const cameraPanVh = progress * 580;
+  const kiteBottomVh = 34 + progress * 604;
   const stringHeightVh = Math.max(8, kiteBottomVh - 22);
+
+  const oppKiteBottomVh = 34 + oppProgress * 604;
+  const oppStringHeightVh = Math.max(8, oppKiteBottomVh - 22);
 
   return (
     <div
@@ -113,6 +131,87 @@ export default function AscentScene({ altitude, activeRarity, theme = 'dark' }) 
             <rect x="11" y="11" width="6" height="4" fill="#fef9c3" />
           </svg>
         )}
+
+        {/* === GALAXY & EVENT HORIZON OBJECTS (560vh - 670vh) === */}
+        {/* Glowing Pixel Black Hole with Accretion Disk */}
+        <svg className="px-art art-blackhole" viewBox="0 0 48 30" shapeRendering="crispEdges">
+          <rect x="4" y="13" width="40" height="2" fill="#f97316" opacity="0.8" />
+          <rect x="1" y="15" width="46" height="2" fill="#facc15" />
+          <rect x="6" y="17" width="36" height="2" fill="#fb7185" opacity="0.8" />
+          <rect x="16" y="6" width="16" height="18" fill="#a855f7" opacity="0.55" />
+          <rect x="14" y="8" width="20" height="14" fill="#ec4899" opacity="0.45" />
+          {/* Pitch-black Event Horizon */}
+          <rect x="18" y="8" width="12" height="14" fill="#020208" />
+          <rect x="16" y="10" width="16" height="10" fill="#020208" />
+          {/* Bright foreground photon ring */}
+          <rect x="8" y="14" width="32" height="2" fill="#fef08a" />
+          <rect x="14" y="16" width="20" height="1" fill="#f97316" />
+        </svg>
+
+        {/* Swirling Pixel Spiral Galaxy */}
+        <svg className="px-art art-galaxy" viewBox="0 0 42 26" shapeRendering="crispEdges">
+          <rect x="10" y="5" width="14" height="3" fill="#818cf8" opacity="0.55" />
+          <rect x="6" y="8" width="12" height="3" fill="#c084fc" opacity="0.65" />
+          <rect x="18" y="18" width="14" height="3" fill="#818cf8" opacity="0.55" />
+          <rect x="24" y="15" width="12" height="3" fill="#c084fc" opacity="0.65" />
+          <rect x="12" y="10" width="18" height="6" fill="#e879f9" opacity="0.7" />
+          <rect x="16" y="11" width="10" height="4" fill="#fdf4ff" />
+          <rect x="19" y="12" width="4" height="2" fill="#ffffff" />
+          <rect x="4" y="12" width="4" height="2" fill="#38bdf8" opacity="0.7" />
+          <rect x="34" y="12" width="4" height="2" fill="#38bdf8" opacity="0.7" />
+        </svg>
+
+        {/* === DEEP SPACE OBJECTS (420vh - 555vh) === */}
+        {/* Retro Pixel UFO */}
+        <svg className="px-art art-ufo" viewBox="0 0 32 20" shapeRendering="crispEdges">
+          {/* Glass dome */}
+          <rect x="12" y="3" width="8" height="4" fill="#7dd3fc" opacity="0.85" />
+          <rect x="10" y="5" width="12" height="3" fill="#38bdf8" opacity="0.75" />
+          <rect x="14" y="4" width="3" height="2" fill="#ffffff" opacity="0.85" />
+          {/* Saucer hull */}
+          <rect x="5" y="8" width="22" height="4" fill="#94a3b8" />
+          <rect x="2" y="10" width="28" height="3" fill="#64748b" />
+          <rect x="8" y="13" width="16" height="2" fill="#475569" />
+          {/* Glowing alien lights */}
+          <rect x="6" y="10" width="2" height="2" fill="#4ade80" />
+          <rect x="12" y="10" width="2" height="2" fill="#facc15" />
+          <rect x="18" y="10" width="2" height="2" fill="#facc15" />
+          <rect x="24" y="10" width="2" height="2" fill="#4ade80" />
+          {/* Faint tractor beam */}
+          <rect x="12" y="15" width="8" height="4" fill="#4ade80" opacity="0.22" />
+        </svg>
+
+        {/* Red Exoplanet / Mars */}
+        <svg className="px-art art-mars" viewBox="0 0 28 28" shapeRendering="crispEdges">
+          <rect x="8" y="2" width="12" height="24" fill="#dc2626" />
+          <rect x="5" y="5" width="18" height="18" fill="#ef4444" />
+          <rect x="3" y="8" width="22" height="12" fill="#ef4444" />
+          <rect x="10" y="3" width="8" height="3" fill="#fecaca" opacity="0.75" />
+          <rect x="7" y="11" width="6" height="3" fill="#b91c1c" />
+          <rect x="16" y="15" width="5" height="4" fill="#991b1b" />
+          <rect x="9" y="19" width="4" height="2" fill="#b91c1c" />
+        </svg>
+
+        {/* Shooting Pixel Comet */}
+        <svg className="px-art art-comet" viewBox="0 0 44 16" shapeRendering="crispEdges">
+          <rect x="18" y="6" width="24" height="2" fill="#38bdf8" opacity="0.35" />
+          <rect x="14" y="4" width="22" height="2" fill="#7dd3fc" opacity="0.55" />
+          <rect x="12" y="8" width="20" height="2" fill="#38bdf8" opacity="0.45" />
+          <rect x="8" y="5" width="10" height="6" fill="#bae6fd" />
+          <rect x="5" y="6" width="6" height="4" fill="#ffffff" />
+          <rect x="3" y="7" width="3" height="2" fill="#fef08a" />
+        </svg>
+
+        {/* Glowing Pixel Nebula Cloud */}
+        <svg className="px-art art-nebula" viewBox="0 0 56 28" shapeRendering="crispEdges">
+          <rect x="12" y="4" width="26" height="12" fill="#6366f1" opacity="0.24" />
+          <rect x="6" y="8" width="40" height="12" fill="#a855f7" opacity="0.22" />
+          <rect x="16" y="10" width="24" height="10" fill="#ec4899" opacity="0.26" />
+          <rect x="22" y="12" width="12" height="5" fill="#38bdf8" opacity="0.3" />
+          <rect x="27" y="13" width="2" height="2" fill="#ffffff" />
+          <rect x="14" y="11" width="2" height="2" fill="#fef08a" />
+          <rect x="39" y="15" width="2" height="2" fill="#7dd3fc" />
+        </svg>
 
         {/* === COSMOS OBJECTS (300vh - 410vh) === */}
         {/* Big Ringed Pixel Planet */}
@@ -452,15 +551,81 @@ export default function AscentScene({ altitude, activeRarity, theme = 'dark' }) 
             </svg>
           </div>
           <div className="kite-tracker-tag">
+            {opponent && <span className="kite-owner">YOU · </span>}
             <span className="kite-alt">{formatAltitude(altitude)}</span>
           </div>
         </div>
+
+        {/* === VERSUS MODE: OPPONENT'S CLIMBING KITE (LEFT SIDE) === */}
+        {opponent && (
+          <>
+            <div
+              className="kite-string kite-string--opp"
+              style={{
+                height: `${oppStringHeightVh}vh`,
+                background: isDay
+                  ? `linear-gradient(to top, rgba(15,23,42,0.16), ${oppGlowColor})`
+                  : `linear-gradient(to top, rgba(148,175,204,0.1), ${oppGlowColor})`,
+              }}
+            />
+
+            <div
+              className="hero-kite hero-kite--opp"
+              style={{
+                bottom: `${oppKiteBottomVh}vh`,
+                color: oppGlowColor,
+              }}
+            >
+              <div className="kite-tracker-tag kite-tracker-tag--opp">
+                <span className="kite-owner">{opponent.name} · </span>
+                <span className="kite-alt">{formatAltitude(opponent.altitude)}</span>
+              </div>
+              <div
+                className="kite-sprite-wrap kite-sprite-wrap--opp"
+                style={{
+                  filter: `drop-shadow(0 0 10px ${oppGlowColor}) drop-shadow(0 0 22px ${oppGlowColor})`,
+                }}
+              >
+                <svg viewBox="0 0 22 30" width="40" height="52" shapeRendering="crispEdges">
+                  <rect x="10" y="1" width="2" height="2" fill="currentColor" />
+                  <rect x="8" y="3" width="6" height="2" fill="currentColor" />
+                  <rect x="6" y="5" width="10" height="2" fill="currentColor" />
+                  <rect x="4" y="7" width="14" height="2" fill="currentColor" />
+                  <rect x="2" y="9" width="18" height="2" fill="currentColor" />
+                  <rect x="4" y="11" width="14" height="2" fill="currentColor" />
+                  <rect x="6" y="13" width="10" height="2" fill="currentColor" />
+                  <rect x="8" y="15" width="6" height="2" fill="currentColor" />
+                  <rect x="10" y="17" width="2" height="2" fill="currentColor" />
+                  <rect x="10" y="3" width="2" height="14" fill="#ffffff" opacity="0.85" />
+                  <rect x="4" y="9" width="14" height="2" fill="#ffffff" opacity="0.85" />
+                  <rect x="11" y="19" width="2" height="2" fill="#facc15" />
+                  <rect x="9" y="21" width="2" height="2" fill="currentColor" opacity="0.85" />
+                  <rect x="11" y="23" width="2" height="2" fill="#ffffff" opacity="0.75" />
+                  <rect x="9" y="25" width="2" height="2" fill="currentColor" opacity="0.55" />
+                  <rect x="11" y="27" width="2" height="2" fill="#facc15" opacity="0.4" />
+                </svg>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Right-edge altitude scale ruler with live kite tracker pip */}
+      {/* Right-edge altitude scale ruler with live kite tracker pip(s) */}
       <div className="edge-scale">
+        {opponent && (
+          <div
+            className="edge-kite-pip edge-kite-pip--opp"
+            title={opponent.name}
+            style={{
+              bottom: `${oppProgress * 100}%`,
+              background: oppGlowColor,
+              boxShadow: `0 0 8px ${oppGlowColor}`,
+            }}
+          />
+        )}
         <div
           className="edge-kite-pip"
+          title="You"
           style={{
             bottom: `${progress * 100}%`,
             background: glowColor,

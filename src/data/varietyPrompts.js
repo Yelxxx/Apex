@@ -740,8 +740,8 @@ export const VARIETY_PROMPTS = [
   {
     id: 'gen-things-yellow',
     pack: 'general',
-    category: 'QUICK THINKING',
-    prompt: 'Name something that is famously YELLOW',
+    category: 'COLOR: YELLOW',
+    prompt: 'Name anything that is color YELLOW',
     hint: 'Creative yellow objects beyond bananas and the sun!',
     answers: [
       { label: 'Banana', aliases: [], rarity: 'common', percent: 36, altitude: 55 },

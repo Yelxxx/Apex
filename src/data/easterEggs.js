@@ -455,4 +455,102 @@ export const PROMPT_EASTER_EGGS = {
       quip: 'Brave... yet extremely dangerous reply to Nanay!',
     },
   ],
+  // --- SCIENCE EASTER EGGS ---
+  'ph-sci-agencies': [
+    {
+      label: 'Walang Pasok',
+      aliases: ['no classes', 'suspension', 'signal no 3'],
+      altitude: 31500,
+      quip: 'Every student refreshing PAGASA at 5:00 AM!',
+    },
+  ],
+  'gen-sci-biology': [
+    {
+      label: 'Powerhouse of the Cell',
+      aliases: ['mitochondria is the powerhouse of the cell', 'powerhouse'],
+      altitude: 31000,
+      quip: 'The one high school biology sentence nobody ever forgets!',
+    },
+  ],
+  'gen-sci-units': [
+    {
+      label: 'Banana for Scale',
+      aliases: ['banana', 'football field', 'football fields'],
+      altitude: 31500,
+      quip: 'The internet’s official international unit of measurement!',
+    },
+  ],
+  'gen-sci-physics': [
+    {
+      label: 'Murphy’s Law',
+      aliases: ['murphys law', 'anime physics'],
+      altitude: 30500,
+      quip: 'Anything that can go wrong... just launched you +30.5 km!',
+    },
+  ],
+  'gen-sci-geology': [
+    {
+      label: 'The Rock',
+      aliases: ['dwayne johnson', 'dwayne the rock johnson'],
+      altitude: 31000,
+      quip: 'Can you smell what geology is cooking?!',
+    },
+  ],
+  // --- COLOR EASTER EGGS ---
+  'gen-color-blue': [
+    {
+      label: 'Blue Screen of Death',
+      aliases: ['bsod', 'blue screen', 'windows crash'],
+      altitude: 31500,
+      quip: 'Your PC ran into a problem... and launched +31.5 km!',
+    },
+    {
+      label: 'My Mood',
+      aliases: ['me', 'monday', 'feeling blue', 'sadness'],
+      altitude: 30000,
+      quip: 'Feeling blue? Hope this +30 km cheers you up!',
+    },
+  ],
+  'gen-color-red': [
+    {
+      label: 'Red Flag',
+      aliases: ['my ex', 'red flags', 'him', 'her'],
+      altitude: 31500,
+      quip: 'Huge red flag... and yet we still chased it to space!',
+    },
+    {
+      label: 'My Grades',
+      aliases: ['failed grade', 'f', 'singko', '5.0'],
+      altitude: 30500,
+      quip: 'Ouch — crimson red on the report card!',
+    },
+  ],
+  'gen-color-black': [
+    {
+      label: 'My Soul',
+      aliases: ['my humor', 'dark humor', 'my future'],
+      altitude: 31000,
+      quip: 'Edgy. Certified dark-mode enjoyer.',
+    },
+    {
+      label: 'Dark Mode',
+      aliases: ['brownout', 'blackout'],
+      altitude: 30000,
+      quip: 'The only correct IDE & game theme!',
+    },
+  ],
+  'gen-color-white': [
+    {
+      label: 'White Flag',
+      aliases: ['surrender', 'giving up', 'i give up'],
+      altitude: 30500,
+      quip: 'Waving the white flag somehow won you +30.5 km!',
+    },
+    {
+      label: 'Light Mode',
+      aliases: ['flashbang', 'discord light mode'],
+      altitude: 31500,
+      quip: 'MY EYES!! Flashbanged straight into orbit!',
+    },
+  ],
 };

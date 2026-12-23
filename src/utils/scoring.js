@@ -127,56 +127,29 @@ export function evaluateAnswer(rawInput, promptObj) {
 export function findCloseSuggestion(rawInput, promptObj) {
   if (!promptObj || !rawInput) return null;
   const input = normalizeText(rawInput);
-  if (input.length < 2) return null;
+  // Security rule: TAB suggestion ONLY appears when at least the first 3 letters match as an exact prefix!
+  if (input.length < 3) return null;
 
   let bestLabel = null;
   let bestRank = Infinity;
 
   for (const ans of promptObj.answers) {
     const labelNorm = normalizeText(ans.label);
-    const candidates = [ans.label, ...(ans.aliases || [])].map(normalizeText);
-
     // If user already typed the exact canonical label, no suggestion needed
     if (labelNorm === input) return null;
 
+    const candidates = [ans.label, ...(ans.aliases || [])].map(normalizeText);
     for (const cand of candidates) {
-      if (!cand) continue;
+      if (!cand || cand.length < 3) continue;
 
-      // 1. Exact alias match -> suggest canonical label (rank 0)
-      if (cand === input && labelNorm !== input) {
-        return ans.label;
-      }
-
-      // 2. Prefix match (needs >= 2 chars)
-      if (input.length >= 2 && cand.startsWith(input)) {
-        const rank = 1 + (cand.length - input.length) * 0.01;
+      // Exact prefix match of the first 3+ letters only (no fuzzy fishing or substring leaks!)
+      if (cand.startsWith(input)) {
+        // Prefer canonical label prefix over alias prefix, and shorter exact completions first
+        const isCanonical = cand === labelNorm;
+        const rank = (isCanonical ? 0 : 1) + (cand.length - input.length) * 0.01;
         if (rank < bestRank) {
           bestRank = rank;
           bestLabel = ans.label;
-        }
-        continue;
-      }
-
-      // 3. Fuzzy typo match or contains match (needs >= 3 chars)
-      if (input.length >= 3) {
-        const dist = levenshtein(input, cand);
-        const maxDist = cand.length <= 5 ? 1 : cand.length <= 9 ? 2 : 3;
-        if (dist <= maxDist) {
-          const rank = 10 + dist;
-          if (rank < bestRank) {
-            bestRank = rank;
-            bestLabel = ans.label;
-          }
-          continue;
-        }
-
-        // Substring match for longer inputs (e.g. "shanghai" -> "Lumpiang Shanghai")
-        if (input.length >= 4 && cand.includes(input)) {
-          const rank = 20 + (cand.length - input.length) * 0.01;
-          if (rank < bestRank) {
-            bestRank = rank;
-            bestLabel = ans.label;
-          }
         }
       }
     }

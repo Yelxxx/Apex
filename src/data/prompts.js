@@ -4,6 +4,10 @@ import { MORE_PH_PROMPTS } from './morePhPrompts.js';
 import { MORE_GENERAL_PROMPTS } from './moreGeneralPrompts.js';
 import { DEEP_PH_PROMPTS } from './deepPhPrompts.js';
 import { DEEP_GENERAL_PROMPTS } from './deepGeneralPrompts.js';
+import { SCIENCE_PROMPTS } from './sciencePrompts.js';
+import { COLOR_PROMPTS } from './colorPrompts.js';
+import { EXPANDED_ANSWERS_PART1 } from './expandedAnswersPart1.js';
+import { EXPANDED_ANSWERS_PART2 } from './expandedAnswersPart2.js';
 
 export const ALTITUDE_TIERS = [
   {
@@ -22,7 +26,7 @@ export const ALTITUDE_TIERS = [
     name: 'MONUMENTS',
     subtitle: 'Rizal & Heritage',
     min: 100,
-    max: 500,
+    max: 450,
     emoji: '🗿',
     accent: '#f7c948',
     skyTop: '#3b82c4',
@@ -32,8 +36,8 @@ export const ALTITUDE_TIERS = [
     id: 'skyline',
     name: 'SKYLINE',
     subtitle: 'Makati & BGC',
-    min: 500,
-    max: 2000,
+    min: 450,
+    max: 1500,
     emoji: '🏙️',
     accent: '#ff8a3d',
     skyTop: '#2a4d8f',
@@ -43,8 +47,8 @@ export const ALTITUDE_TIERS = [
     id: 'atmosphere',
     name: 'ATMOSPHERE',
     subtitle: 'Mt. Apo & Clouds',
-    min: 2000,
-    max: 50000,
+    min: 1500,
+    max: 8000,
     emoji: '☁️',
     accent: '#6be5ff',
     skyTop: '#131d47',
@@ -53,13 +57,35 @@ export const ALTITUDE_TIERS = [
   {
     id: 'cosmos',
     name: 'COSMOS',
-    subtitle: 'Orbit & Beyond',
-    min: 50000,
-    max: Infinity,
+    subtitle: 'Moon & Planets',
+    min: 8000,
+    max: 30000,
     emoji: '🪐',
     accent: '#d97aff',
     skyTop: '#060714',
     skyBottom: '#1a1138',
+  },
+  {
+    id: 'deepspace',
+    name: 'DEEP SPACE',
+    subtitle: 'Comets & Nebula',
+    min: 30000,
+    max: 80000,
+    emoji: '☄️',
+    accent: '#38bdf8',
+    skyTop: '#040512',
+    skyBottom: '#110c2a',
+  },
+  {
+    id: 'galaxy',
+    name: 'GALAXY',
+    subtitle: 'Event Horizon',
+    min: 80000,
+    max: Infinity,
+    emoji: '🌌',
+    accent: '#f472b6',
+    skyTop: '#020209',
+    skyBottom: '#190826',
   },
 ];
 
@@ -121,7 +147,7 @@ export const PROMPT_PACKS = [
   { id: 'all', label: 'MIXED', title: 'Mixed (PH + General)' },
 ];
 
-export const PROMPTS = [
+const RAW_PROMPTS = [
   {
     id: 'pinoy-ulam',
     pack: 'ph',
@@ -457,35 +483,6 @@ export const PROMPTS = [
     ],
   },
   {
-    id: 'solar-system',
-    pack: 'general',
-    category: 'COSMOS',
-    prompt: 'Name a planet, dwarf planet, or moon in our Solar System',
-    hint: 'Distant moons launch you straight into deep space!',
-    answers: [
-      { label: 'Mars', aliases: [], rarity: 'common', percent: 28, altitude: 70 },
-      { label: 'Earth', aliases: [], rarity: 'common', percent: 22, altitude: 85 },
-      { label: 'Jupiter', aliases: [], rarity: 'uncommon', percent: 14, altitude: 185 },
-      { label: 'Saturn', aliases: [], rarity: 'uncommon', percent: 13, altitude: 210 },
-      { label: 'Venus', aliases: [], rarity: 'uncommon', percent: 10, altitude: 270 },
-      { label: 'Mercury', aliases: [], rarity: 'uncommon', percent: 9, altitude: 295 },
-      { label: 'Neptune', aliases: [], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Uranus', aliases: [], rarity: 'rare', percent: 5.0, altitude: 750 },
-      { label: 'Pluto', aliases: [], rarity: 'rare', percent: 6.2, altitude: 620 },
-      { label: 'Moon', aliases: ['the moon', 'luna'], rarity: 'uncommon', percent: 11, altitude: 245 },
-      { label: 'Titan', aliases: [], rarity: 'epic', percent: 2.2, altitude: 4000 },
-      { label: 'Europa', aliases: [], rarity: 'epic', percent: 1.9, altitude: 4600 },
-      { label: 'Ganymede', aliases: [], rarity: 'epic', percent: 1.5, altitude: 5600 },
-      { label: 'Io', aliases: [], rarity: 'epic', percent: 1.4, altitude: 6000 },
-      { label: 'Phobos', aliases: [], rarity: 'epic', percent: 1.2, altitude: 6900 },
-      { label: 'Deimos', aliases: [], rarity: 'mythic', percent: 0.6, altitude: 17500 },
-      { label: 'Enceladus', aliases: [], rarity: 'mythic', percent: 0.5, altitude: 19600 },
-      { label: 'Ceres', aliases: [], rarity: 'mythic', percent: 0.5, altitude: 19200 },
-      { label: 'Eris', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22500 },
-      { label: 'Triton', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22000 },
-    ],
-  },
-  {
     id: 'ph-fruits',
     category: 'TROPICAL FRUITS',
     prompt: 'Name a fruit commonly grown in the Philippines',
@@ -701,39 +698,6 @@ export const PROMPTS = [
     ],
   },
   {
-    id: 'programming-languages',
-    pack: 'general',
-    category: 'TECH',
-    prompt: 'Name a programming language',
-    hint: 'Go beyond Python and JavaScript for mythic altitude!',
-    answers: [
-      { label: 'Python', aliases: ['py'], rarity: 'common', percent: 34, altitude: 60 },
-      { label: 'JavaScript', aliases: ['js'], rarity: 'common', percent: 28, altitude: 70 },
-      { label: 'Java', aliases: [], rarity: 'common', percent: 22, altitude: 85 },
-      { label: 'C++', aliases: ['cpp', 'c plus plus'], rarity: 'uncommon', percent: 14, altitude: 185 },
-      { label: 'C', aliases: ['c language'], rarity: 'uncommon', percent: 12, altitude: 225 },
-      { label: 'C#', aliases: ['c sharp', 'csharp'], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'TypeScript', aliases: ['ts'], rarity: 'uncommon', percent: 10, altitude: 270 },
-      { label: 'PHP', aliases: [], rarity: 'uncommon', percent: 9, altitude: 295 },
-      { label: 'Go', aliases: ['golang'], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Rust', aliases: [], rarity: 'rare', percent: 5.2, altitude: 740 },
-      { label: 'Swift', aliases: [], rarity: 'rare', percent: 4.8, altitude: 780 },
-      { label: 'Kotlin', aliases: [], rarity: 'rare', percent: 4.4, altitude: 860 },
-      { label: 'Ruby', aliases: [], rarity: 'rare', percent: 4.1, altitude: 910 },
-      { label: 'SQL', aliases: [], rarity: 'rare', percent: 3.9, altitude: 960 },
-      { label: 'Dart', aliases: [], rarity: 'epic', percent: 2.2, altitude: 3900 },
-      { label: 'Lua', aliases: [], rarity: 'epic', percent: 1.9, altitude: 4500 },
-      { label: 'Perl', aliases: [], rarity: 'epic', percent: 1.6, altitude: 5200 },
-      { label: 'Scala', aliases: [], rarity: 'epic', percent: 1.5, altitude: 5600 },
-      { label: 'Haskell', aliases: [], rarity: 'epic', percent: 1.2, altitude: 6800 },
-      { label: 'Elixir', aliases: [], rarity: 'mythic', percent: 0.6, altitude: 17500 },
-      { label: 'COBOL', aliases: [], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Fortran', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Zig', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22500 },
-      { label: 'Erlang', aliases: [], rarity: 'mythic', percent: 0.3, altitude: 25000 },
-    ],
-  },
-  {
     id: 'global-sports',
     pack: 'general',
     category: 'SPORTS',
@@ -924,33 +888,6 @@ export const PROMPTS = [
   // MORE PH CATEGORY PROMPTS (FUNNY, RELATABLE & DEEP!)
   // =========================================================
   {
-    id: 'ph-excuses',
-    pack: 'ph',
-    category: 'PINOY EXCUSES',
-    prompt: 'Name a classic Filipino excuse for being late',
-    hint: 'Beyond traffic and EDSA — dig into the legendary alibis!',
-    answers: [
-      { label: 'Traffic', aliases: ['trapik', 'heavy traffic', 'matraffic'], rarity: 'common', percent: 38, altitude: 55 },
-      { label: 'EDSA', aliases: ['traffic sa edsa', 'edsa traffic'], rarity: 'common', percent: 24, altitude: 75 },
-      { label: 'Overslept', aliases: ['nakatulog', 'late nagising', 'tinanghali ng gising', 'slept in'], rarity: 'uncommon', percent: 15, altitude: 185 },
-      { label: 'Rain', aliases: ['ulan', 'umuulan', 'baha', 'flood'], rarity: 'uncommon', percent: 13, altitude: 215 },
-      { label: 'Alarm didn’t ring', aliases: ['alarm', 'hindi tumunog alarm', 'di nag alarm'], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'On the way na', aliases: ['otw', 'otw na', 'malapit na', 'papunta na'], rarity: 'uncommon', percent: 12, altitude: 230 },
-      { label: 'Walang masakyan', aliases: ['no jeep', 'no ride', 'hirap sumakay', 'mahaba pila'], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Flat tire', aliases: ['naflat', 'nasiraan', 'car broke down'], rarity: 'rare', percent: 4.8, altitude: 780 },
-      { label: 'Stomachache', aliases: ['lbm', 'masakit tiyan', 'sumakit tiyan', 'cr'], rarity: 'rare', percent: 4.4, altitude: 860 },
-      { label: 'Naligo pa', aliases: ['took a shower', 'shower', 'maliligo pa lang'], rarity: 'rare', percent: 4.1, altitude: 910 },
-      { label: 'Brownout', aliases: ['blackout', 'walang kuryente'], rarity: 'rare', percent: 3.7, altitude: 1010 },
-      { label: 'Number Coding', aliases: ['coding'], rarity: 'epic', percent: 2.1, altitude: 4100 },
-      { label: 'Pinabili ng nanay', aliases: ['may inutos si mama', 'errand', 'inutusan'], rarity: 'epic', percent: 1.8, altitude: 4700 },
-      { label: 'Walang tubig', aliases: ['no water', 'mahina tubig'], rarity: 'epic', percent: 1.6, altitude: 5200 },
-      { label: 'Nasira ang tsinelas', aliases: ['broken slipper', 'naputol tsinelas'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Hinabol ng aso', aliases: ['chased by dog', 'kinagat ng aso', 'dog'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Nakalimutan ang wallet', aliases: ['forgot wallet', 'naiwan wallet', 'naiwan id'], rarity: 'epic', percent: 1.5, altitude: 5500 },
-      { label: 'Nagpa-load pa', aliases: ['nagpaload', 'walang load'], rarity: 'mythic', percent: 0.6, altitude: 17400 },
-    ],
-  },
-  {
     id: 'ph-sari-sari',
     pack: 'ph',
     category: 'SARI-SARI STORE',
@@ -1050,67 +987,6 @@ export const PROMPTS = [
     ],
   },
   {
-    id: 'ph-school-memories',
-    pack: 'ph',
-    category: 'PINOY SCHOOL',
-    prompt: 'Name something iconic from a Filipino school classroom or campus',
-    hint: 'Think back to elementary & high school nostalgia!',
-    answers: [
-      { label: 'Chalkboard', aliases: ['blackboard', 'greenboard', 'whiteboard'], rarity: 'common', percent: 32, altitude: 60 },
-      { label: 'Electric Fan', aliases: ['fan', 'wall fan', 'stand fan'], rarity: 'common', percent: 25, altitude: 75 },
-      { label: 'Canteen', aliases: ['school canteen'], rarity: 'uncommon', percent: 15, altitude: 180 },
-      { label: 'Flag Ceremony', aliases: ['flagpole', 'flag', 'lupang hinirang'], rarity: 'uncommon', percent: 14, altitude: 195 },
-      { label: 'Chalk', aliases: ['eraser', 'chalk eraser'], rarity: 'uncommon', percent: 12, altitude: 230 },
-      { label: 'Armchair', aliases: ['wooden chair', 'desk', 'chair'], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'Floor Wax', aliases: ['floorwax'], rarity: 'rare', percent: 5.8, altitude: 650 },
-      { label: 'Bunot', aliases: ['coconut husk'], rarity: 'rare', percent: 5.2, altitude: 740 },
-      { label: 'Cleaners', aliases: ['cleaners list'], rarity: 'rare', percent: 4.9, altitude: 770 },
-      { label: 'Noisy List', aliases: ['list of noisy', 'noisy'], rarity: 'rare', percent: 4.6, altitude: 810 },
-      { label: 'Manila Paper', aliases: ['cartolina'], rarity: 'rare', percent: 4.2, altitude: 890 },
-      { label: 'Walis Tambo', aliases: ['walis', 'broom', 'dustpan'], rarity: 'rare', percent: 3.9, altitude: 960 },
-      { label: 'Teacher’s Stick', aliases: ['stick', 'patpat', 'meter stick', 'ruler'], rarity: 'epic', percent: 2.1, altitude: 4100 },
-      { label: 'Jose Rizal Portrait', aliases: ['rizal portrait', 'president portrait', 'portrait'], rarity: 'epic', percent: 1.8, altitude: 4700 },
-      { label: 'Attendance Sheet', aliases: ['class record', 'grading sheet'], rarity: 'epic', percent: 1.6, altitude: 5200 },
-      { label: 'Recess Bell', aliases: ['school bell', 'bell'], rarity: 'rare', percent: 3.7, altitude: 1010 },
-      { label: 'Crucifix', aliases: ['cross'], rarity: 'mythic', percent: 0.6, altitude: 17400 },
-      { label: 'Map of the Philippines', aliases: ['philippine map', 'world map', 'globe'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Bulletin Board', aliases: ['honor roll'], rarity: 'epic', percent: 1.5, altitude: 5500 },
-      { label: 'Periodic Table', aliases: ['science chart', 'alphabet chart'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Guidance Office', aliases: ['principals office', 'clinic'], rarity: 'epic', percent: 1.4, altitude: 5900 },
-    ],
-  },
-  {
-    id: 'ph-teleserye',
-    pack: 'ph',
-    category: 'PINOY TELESERYE',
-    prompt: 'Name a classic Pinoy teleserye cliché or plot twist',
-    hint: 'Every primetime drama has these — which one is rarest?',
-    answers: [
-      { label: 'Amnesia', aliases: ['memory loss', 'nagka amnesia'], rarity: 'common', percent: 34, altitude: 60 },
-      { label: 'Kidnapping', aliases: ['kidnap', 'nakidnap'], rarity: 'common', percent: 26, altitude: 75 },
-      { label: 'Sampalan', aliases: ['slapping', 'slap', 'catfight', 'sabunutan'], rarity: 'uncommon', percent: 16, altitude: 175 },
-      { label: 'Rich vs Poor', aliases: ['mayaman at mahirap', 'poor girl rich boy'], rarity: 'uncommon', percent: 14, altitude: 195 },
-      { label: 'Evil Stepmother', aliases: ['kontrabida', 'stepmother', 'evil mother in law'], rarity: 'uncommon', percent: 13, altitude: 215 },
-      { label: 'Switched at Birth', aliases: ['nagkapalit ng anak', 'baby switch'], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'DNA Test', aliases: ['dna'], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Car Accident', aliases: ['car crash', 'nasagasaan', 'accident'], rarity: 'rare', percent: 5.0, altitude: 750 },
-      { label: 'Warehouse Fight', aliases: ['bodega', 'warehouse', 'abandoned warehouse'], rarity: 'rare', percent: 4.8, altitude: 780 },
-      { label: 'Secret Heir', aliases: ['nawawalang anak', 'long lost child', 'lost heir'], rarity: 'rare', percent: 4.4, altitude: 860 },
-      { label: 'Fake Death', aliases: ['nagkunwaring patay', 'back from the dead'], rarity: 'rare', percent: 4.1, altitude: 910 },
-      { label: 'Coma', aliases: ['hospital scene', 'hospital'], rarity: 'rare', percent: 3.8, altitude: 980 },
-      { label: 'Kambal', aliases: ['evil twin', 'twin', 'twins'], rarity: 'epic', percent: 2.2, altitude: 3900 },
-      { label: 'Itigil ang Kasal', aliases: ['wedding crash', 'stop the wedding', 'runaway bride'], rarity: 'epic', percent: 2.0, altitude: 4300 },
-      { label: 'Birthmark', aliases: ['balat'], rarity: 'epic', percent: 1.7, altitude: 4900 },
-      { label: 'Crying in the Rain', aliases: ['rain scene', 'ulan'], rarity: 'epic', percent: 1.5, altitude: 5500 },
-      { label: 'Gunfight', aliases: ['barilan', 'shootout'], rarity: 'rare', percent: 4.0, altitude: 930 },
-      { label: 'Slow Motion Zoom', aliases: ['zoom in', 'slow mo'], rarity: 'mythic', percent: 0.6, altitude: 17500 },
-      { label: 'Poisoning', aliases: ['lason', 'poison'], rarity: 'epic', percent: 1.4, altitude: 5900 },
-      { label: 'Nabulag', aliases: ['blindness', 'temporary blindness'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Secret Recording', aliases: ['voice recording', 'cctv'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Water Gun / Fake Prop', aliases: ['sunglasses disguise', 'disguise', 'wig'], rarity: 'mythic', percent: 0.3, altitude: 25000 },
-    ],
-  },
-  {
     id: 'ph-mall-brands',
     pack: 'ph',
     category: 'PINOY BRANDS',
@@ -1143,39 +1019,6 @@ export const PROMPTS = [
       { label: 'Cindy’s', aliases: ['cindys'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
       { label: 'Rustan’s', aliases: ['rustans'], rarity: 'mythic', percent: 0.6, altitude: 17400 },
       { label: 'Isetann', aliases: ['ever gotesco'], rarity: 'mythic', percent: 0.3, altitude: 25500 },
-    ],
-  },
-  {
-    id: 'ph-slang',
-    pack: 'ph',
-    category: 'PINOY SLANG',
-    prompt: 'Name a Filipino slang word or Taglish expression',
-    hint: 'From Gen-Z slang to 80s Pinoy street lingo!',
-    answers: [
-      { label: 'Sana All', aliases: ['sanaol', 'sana oil'], rarity: 'common', percent: 34, altitude: 60 },
-      { label: 'Lodi', aliases: [], rarity: 'common', percent: 26, altitude: 75 },
-      { label: 'Charot', aliases: ['char', 'chariz', 'chos'], rarity: 'common', percent: 22, altitude: 85 },
-      { label: 'Marites', aliases: ['maritess'], rarity: 'uncommon', percent: 15, altitude: 180 },
-      { label: 'Awit', aliases: [], rarity: 'uncommon', percent: 14, altitude: 195 },
-      { label: 'Petmalu', aliases: ['werpa'], rarity: 'uncommon', percent: 13, altitude: 215 },
-      { label: 'Kilig', aliases: [], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'Jowa', aliases: ['syota'], rarity: 'uncommon', percent: 10, altitude: 270 },
-      { label: 'Dasurv', aliases: ['deserve'], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Chika', aliases: ['tsismis'], rarity: 'rare', percent: 5.0, altitude: 750 },
-      { label: 'Budol', aliases: ['nabudol'], rarity: 'rare', percent: 4.8, altitude: 780 },
-      { label: 'Eme', aliases: ['eme lang', 'keme'], rarity: 'rare', percent: 4.4, altitude: 860 },
-      { label: 'Bes', aliases: ['beshy', 'beshie', 'mumsh'], rarity: 'rare', percent: 4.1, altitude: 910 },
-      { label: 'Bet', aliases: ['keri', 'keribels'], rarity: 'rare', percent: 3.8, altitude: 980 },
-      { label: 'Omsim', aliases: [], rarity: 'epic', percent: 2.1, altitude: 4100 },
-      { label: 'Sakalam', aliases: [], rarity: 'epic', percent: 1.9, altitude: 4500 },
-      { label: 'Matsala', aliases: [], rarity: 'epic', percent: 1.7, altitude: 4900 },
-      { label: 'Astig', aliases: [], rarity: 'rare', percent: 4.0, altitude: 930 },
-      { label: 'Bongga', aliases: [], rarity: 'epic', percent: 1.8, altitude: 4700 },
-      { label: 'Erpats', aliases: ['ermats'], rarity: 'mythic', percent: 0.6, altitude: 17500 },
-      { label: 'Tomguts', aliases: [], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Dehins', aliases: [], rarity: 'mythic', percent: 0.5, altitude: 19000 },
-      { label: 'Lespu', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Jeproks', aliases: ['repapips'], rarity: 'mythic', percent: 0.3, altitude: 25500 },
     ],
   },
   {
@@ -1277,35 +1120,6 @@ export const PROMPTS = [
       { label: 'Uraro', aliases: [], rarity: 'mythic', percent: 0.4, altitude: 22200 },
       { label: 'Binagol', aliases: ['moron'], rarity: 'mythic', percent: 0.4, altitude: 22500 },
       { label: 'Puto Seko', aliases: ['puto seco'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-    ],
-  },
-  {
-    id: 'ph-nanay-lines',
-    pack: 'ph',
-    category: 'PINOY MOMS',
-    prompt: 'Name a classic Filipino Nanay / Mom saying or signature weapon',
-    hint: 'Every Pinoy kid has heard (or dodged) these!',
-    answers: [
-      { label: 'Tsinelas', aliases: ['slippers', 'slipper'], rarity: 'common', percent: 34, altitude: 60 },
-      { label: 'Hanger', aliases: ['coat hanger'], rarity: 'common', percent: 28, altitude: 70 },
-      { label: 'Kaka-cellphone mo yan', aliases: ['kakacellphone mo yan', 'cellphone', 'kaka computer mo yan', 'kaka selpon'], rarity: 'common', percent: 24, altitude: 80 },
-      { label: 'Walis', aliases: ['walis tambo', 'walis tingting', 'broom'], rarity: 'uncommon', percent: 15, altitude: 180 },
-      { label: 'Sinturon', aliases: ['belt'], rarity: 'uncommon', percent: 13, altitude: 215 },
-      { label: 'Ubusin mo yan', aliases: ['eat your food', 'ubusin pagkain'], rarity: 'uncommon', percent: 11, altitude: 250 },
-      { label: 'Matulog ka na', aliases: ['go to sleep', 'tulog na'], rarity: 'uncommon', percent: 10, altitude: 270 },
-      { label: 'Pag nakita ko yan', aliases: ['kapag nakita ko yan', 'hindi mo ginagamit mata mo'], rarity: 'rare', percent: 5.5, altitude: 680 },
-      { label: 'Mag-hugas ka ng pinggan', aliases: ['hugas pinggan', 'wash the dishes'], rarity: 'rare', percent: 5.0, altitude: 750 },
-      { label: 'Walang pera', aliases: ['we have food at home', 'may pagkain sa bahay'], rarity: 'rare', percent: 4.8, altitude: 780 },
-      { label: 'Umuwi ka nang maaga', aliases: ['uwi ng maaga', 'curfew'], rarity: 'rare', percent: 4.2, altitude: 890 },
-      { label: 'Kurot', aliases: ['pinch', 'singit'], rarity: 'rare', percent: 4.5, altitude: 830 },
-      { label: 'Sinong kasama mo', aliases: ['who are you with'], rarity: 'epic', percent: 2.1, altitude: 4100 },
-      { label: 'Sayang kuryente', aliases: ['patayin ilaw', 'aircon'], rarity: 'epic', percent: 1.9, altitude: 4500 },
-      { label: 'Lagot ka sa tatay mo', aliases: ['wait till your father gets home', 'isusumbong kita'], rarity: 'epic', percent: 1.7, altitude: 4900 },
-      { label: 'Tingnan mo yung anak ni', aliases: ['compare', 'kumpara'], rarity: 'epic', percent: 1.5, altitude: 5500 },
-      { label: 'Puro ka gala', aliases: ['alis ng alis'], rarity: 'mythic', percent: 0.6, altitude: 17500 },
-      { label: 'Sino nagbukas ng ref', aliases: ['ref', 'refrigerator'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
-      { label: 'Ibebenta kita', aliases: ['ampon ka lang', 'adopted'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
-      { label: 'Sandok', aliases: ['ladle'], rarity: 'mythic', percent: 0.5, altitude: 19000 },
     ],
   },
   // =========================================================
@@ -1729,4 +1543,77 @@ export const PROMPTS = [
   ...MORE_GENERAL_PROMPTS,
   ...DEEP_PH_PROMPTS,
   ...DEEP_GENERAL_PROMPTS,
+  ...SCIENCE_PROMPTS,
+  ...COLOR_PROMPTS,
 ];
+
+const EXPANDED_MAP = {
+  ...EXPANDED_ANSWERS_PART1,
+  ...EXPANDED_ANSWERS_PART2,
+};
+
+const RARITY_DEFAULTS = {
+  common: { percent: 24, altitude: 72 },
+  uncommon: { percent: 11.5, altitude: 225 },
+  rare: { percent: 4.5, altitude: 840 },
+  epic: { percent: 1.8, altitude: 4600 },
+  mythic: { percent: 0.45, altitude: 20200 },
+};
+
+function normKey(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export const PROMPTS = RAW_PROMPTS.map((prompt) => {
+  const extras = EXPANDED_MAP[prompt.id];
+  if (!extras || !extras.length) return prompt;
+
+  const seen = new Set();
+  for (const a of prompt.answers) {
+    seen.add(normKey(a.label));
+    for (const al of a.aliases || []) seen.add(normKey(al));
+  }
+
+  const merged = [...prompt.answers];
+  extras.forEach((entry, idx) => {
+    const [label, rarity = 'rare', aliases = []] = entry;
+    const key = normKey(label);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+
+    const def = RARITY_DEFAULTS[rarity] || RARITY_DEFAULTS.rare;
+    // Slight deterministic variation so answers within the same tier feel organic
+    const jitter = ((idx * 7) % 5) - 2; // -2..+2
+    const altitude = Math.max(
+      40,
+      Math.round(def.altitude * (1 + jitter * 0.06))
+    );
+    const percent = Math.max(
+      0.2,
+      Number((def.percent * (1 - jitter * 0.05)).toFixed(1))
+    );
+
+    const cleanAliases = aliases.filter((al) => {
+      const ak = normKey(al);
+      if (!ak || seen.has(ak)) return false;
+      seen.add(ak);
+      return true;
+    });
+
+    merged.push({
+      label,
+      aliases: cleanAliases,
+      rarity,
+      percent,
+      altitude,
+    });
+  });
+
+  return { ...prompt, answers: merged };
+});
