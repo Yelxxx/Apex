@@ -29,6 +29,8 @@ export const COLOR_PROMPTS = [
       { label: 'Cherenkov Radiation', aliases: ['cherenkov'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
       { label: 'Blue-Footed Booby', aliases: ['blue tang', 'dory'], rarity: 'mythic', percent: 0.6, altitude: 17500 },
       { label: 'Blue Moon', aliases: ['starry night', 'blue dragon'], rarity: 'mythic', percent: 0.5, altitude: 19000 },
+      { label: 'Peacock', aliases: ['blue peacock'], rarity: 'rare', percent: 4.5, altitude: 830 },
+      { label: 'Glacier', aliases: ['iceberg'], rarity: 'epic', percent: 2.0, altitude: 4300 },
     ],
   },
   {
@@ -62,6 +64,7 @@ export const COLOR_PROMPTS = [
       { label: 'Betelgeuse', aliases: ['red giant', 'blood moon'], rarity: 'mythic', percent: 0.6, altitude: 17500 },
       { label: 'Poinsettia', aliases: ['poppy', 'hibiscus', 'gumamela'], rarity: 'mythic', percent: 0.5, altitude: 19000 },
       { label: 'Red Sea', aliases: ['red giant star', 'cochineal'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
+      { label: 'Fire', aliases: ['lava', 'magma'], rarity: 'uncommon', percent: 15, altitude: 185 },
     ],
   },
   {
@@ -94,6 +97,8 @@ export const COLOR_PROMPTS = [
       { label: 'Ayam Cemani', aliases: ['black swan'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
       { label: 'Licorice', aliases: ['black garlic', 'basalt'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
       { label: 'Graphite', aliases: ['carbon', 'soot', 'pupils'], rarity: 'mythic', percent: 0.5, altitude: 19000 },
+      { label: 'Dark Chocolate', aliases: ['cocoa'], rarity: 'rare', percent: 4.8, altitude: 780 },
+      { label: 'Black Pearl', aliases: ['black diamond'], rarity: 'epic', percent: 1.9, altitude: 4500 },
     ],
   },
   {
@@ -126,6 +131,8 @@ export const COLOR_PROMPTS = [
       { label: 'Alabaster', aliases: ['quartz', 'marble', 'limestone'], rarity: 'mythic', percent: 0.5, altitude: 19400 },
       { label: 'Beluga Whale', aliases: ['snowy owl', 'arctic fox', 'albino'], rarity: 'mythic', percent: 0.5, altitude: 19000 },
       { label: 'White Blood Cell', aliases: ['titanium dioxide', 'calcium'], rarity: 'mythic', percent: 0.4, altitude: 22200 },
+      { label: 'Salt', aliases: ['sugar'], rarity: 'uncommon', percent: 15, altitude: 185 },
+      { label: 'Eggshell', aliases: ['egg'], rarity: 'rare', percent: 4.9, altitude: 770 },
     ],
   },
 ];

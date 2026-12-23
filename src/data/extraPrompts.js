@@ -6,8 +6,8 @@ export const EXTRA_PROMPTS = [
     id: 'ph-hist-presidents',
     pack: 'ph',
     category: 'PH HISTORY',
-    prompt: 'Name a President of the Philippines',
-    hint: 'Go past the most recent presidents for deeper altitude!',
+    prompt: 'Name a President or Vice President of the Philippines',
+    hint: 'Go past the most recent leaders for deeper altitude!',
     answers: [
       { label: 'Ferdinand Marcos', aliases: ['marcos', 'marcos sr', 'bongbong marcos', 'bbm'], rarity: 'common', percent: 30, altitude: 65 },
       { label: 'Rodrigo Duterte', aliases: ['duterte', 'digong'], rarity: 'common', percent: 26, altitude: 75 },

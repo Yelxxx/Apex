@@ -318,8 +318,8 @@ export const MORE_PH_PROMPTS = [
     id: 'ph-regions',
     pack: 'ph',
     category: 'PH REGIONS',
-    prompt: 'Name a region of the Philippines',
-    hint: '18 regions total — go beyond NCR and CALABARZON!',
+    prompt: 'Name a region, island group, or major subregion of the Philippines',
+    hint: 'All 18 official regions plus iconic island groups & subregions!',
     answers: [
       { label: 'NCR', aliases: ['metro manila', 'national capital region'], rarity: 'common', percent: 36, altitude: 55 },
       { label: 'CALABARZON', aliases: ['region 4a', 'region iv-a'], rarity: 'common', percent: 28, altitude: 70 },
