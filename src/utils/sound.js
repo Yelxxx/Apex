@@ -57,6 +57,14 @@ export function playSfx(kind, muted) {
       playTone(784, 0.07, 'square', 0.12, 0.07);
       playTone(1046, 0.22, 'square', 0.18, 0.08);
       break;
+    case 'easter':
+      // Retro secret discovery fanfare!
+      playTone(587, 0.06, 'square', 0, 0.07);
+      playTone(740, 0.06, 'square', 0.06, 0.07);
+      playTone(880, 0.06, 'square', 0.12, 0.07);
+      playTone(1175, 0.08, 'square', 0.18, 0.07);
+      playTone(1480, 0.24, 'triangle', 0.26, 0.09);
+      break;
     case 'finish':
       playTone(392, 0.09, 'square', 0, 0.07);
       playTone(523, 0.09, 'square', 0.09, 0.07);

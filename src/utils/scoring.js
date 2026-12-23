@@ -1,4 +1,5 @@
-import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/prompts';
+import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/prompts.js';
+import { PROMPT_EASTER_EGGS } from '../data/easterEggs.js';
 
 export function normalizeText(str) {
   return String(str || '')
@@ -46,6 +47,40 @@ export function evaluateAnswer(rawInput, promptObj) {
     };
   }
 
+  // 1. Check secret Easter Eggs for this prompt first!
+  const eggs = PROMPT_EASTER_EGGS[promptObj.id] || [];
+  for (const egg of eggs) {
+    const eggCandidates = [egg.label, ...(egg.aliases || [])].map(normalizeText);
+    for (const cand of eggCandidates) {
+      if (!cand) continue;
+      if (cand === input) {
+        return {
+          matched: true,
+          isEasterEgg: true,
+          rarity: 'easter',
+          altitude: egg.altitude || 30000,
+          percent: 0.1,
+          matchedLabel: egg.label,
+          quip: egg.quip || 'Secret out-of-the-box answer unlocked!',
+          rawInput,
+        };
+      }
+      // Allow 1-char typo only on longer easter egg phrases (>= 6 chars) so short words like "me" stay exact
+      if (cand.length >= 6 && levenshtein(input, cand) <= 1) {
+        return {
+          matched: true,
+          isEasterEgg: true,
+          rarity: 'easter',
+          altitude: egg.altitude || 30000,
+          percent: 0.1,
+          matchedLabel: egg.label,
+          quip: egg.quip || 'Secret out-of-the-box answer unlocked!',
+          rawInput,
+        };
+      }
+    }
+  }
+
   let bestMatch = null;
   let bestScore = Infinity;
 
@@ -87,6 +122,67 @@ export function evaluateAnswer(rawInput, promptObj) {
     matchedLabel: bestMatch.label,
     rawInput,
   };
+}
+
+export function findCloseSuggestion(rawInput, promptObj) {
+  if (!promptObj || !rawInput) return null;
+  const input = normalizeText(rawInput);
+  if (input.length < 2) return null;
+
+  let bestLabel = null;
+  let bestRank = Infinity;
+
+  for (const ans of promptObj.answers) {
+    const labelNorm = normalizeText(ans.label);
+    const candidates = [ans.label, ...(ans.aliases || [])].map(normalizeText);
+
+    // If user already typed the exact canonical label, no suggestion needed
+    if (labelNorm === input) return null;
+
+    for (const cand of candidates) {
+      if (!cand) continue;
+
+      // 1. Exact alias match -> suggest canonical label (rank 0)
+      if (cand === input && labelNorm !== input) {
+        return ans.label;
+      }
+
+      // 2. Prefix match (needs >= 2 chars)
+      if (input.length >= 2 && cand.startsWith(input)) {
+        const rank = 1 + (cand.length - input.length) * 0.01;
+        if (rank < bestRank) {
+          bestRank = rank;
+          bestLabel = ans.label;
+        }
+        continue;
+      }
+
+      // 3. Fuzzy typo match or contains match (needs >= 3 chars)
+      if (input.length >= 3) {
+        const dist = levenshtein(input, cand);
+        const maxDist = cand.length <= 5 ? 1 : cand.length <= 9 ? 2 : 3;
+        if (dist <= maxDist) {
+          const rank = 10 + dist;
+          if (rank < bestRank) {
+            bestRank = rank;
+            bestLabel = ans.label;
+          }
+          continue;
+        }
+
+        // Substring match for longer inputs (e.g. "shanghai" -> "Lumpiang Shanghai")
+        if (input.length >= 4 && cand.includes(input)) {
+          const rank = 20 + (cand.length - input.length) * 0.01;
+          if (rank < bestRank) {
+            bestRank = rank;
+            bestLabel = ans.label;
+          }
+        }
+      }
+    }
+  }
+
+  return bestLabel;
 }
 
 export function getTierForAltitude(altitude) {

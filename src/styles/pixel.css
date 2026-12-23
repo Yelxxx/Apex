@@ -75,17 +75,32 @@ body,
   left: 0;
   right: 0;
   top: 0;
-  height: 230vh;
-  background-image:
-    radial-gradient(rgba(226, 240, 255, 0.9) 1.2px, transparent 0),
-    radial-gradient(rgba(125, 211, 252, 0.7) 1.5px, transparent 0),
-    radial-gradient(rgba(255, 59, 92, 0.5) 1.2px, transparent 0);
-  background-size: 64px 64px, 102px 102px, 154px 154px;
-  background-position: 0 0, 29px 41px, 67px 19px;
-  /* Smoothly fade stars out toward the lower sky */
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
-  opacity: 0.78;
+  height: 240vh;
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  opacity: 0.92;
+  transition: opacity 0.6s ease;
+}
+
+.world-backdrop.is-day .world-stars {
+  /* Stars only appear way up in the high stratosphere/cosmos during Sunny Day Mode */
+  height: 120vh;
+  opacity: 0.85;
+}
+
+.pixel-star {
+  position: absolute;
+  display: block;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+}
+
+.pixel-star.is-twinkle {
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.75); }
 }
 
 .px-art {
@@ -93,21 +108,79 @@ body,
   image-rendering: pixelated;
 }
 
-/* Cosmos objects (top of the 420vh world) */
-.art-planet { width: 112px; bottom: 375vh; left: 10%; }
-.art-moon { width: 72px; bottom: 386vh; right: 16%; }
-.art-rocket { width: 42px; bottom: 332vh; left: 18%; }
+/* Sunny Day Radiant Pixel Sun */
+.art-sun {
+  width: 122px;
+  bottom: 72vh;
+  right: 12%;
+  filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.7));
+  animation: sunPulse 5s ease-in-out infinite;
+}
 
-/* Atmosphere objects */
-.art-balloon { width: 34px; bottom: 262vh; right: 24%; }
-.art-eagle { width: 68px; bottom: 185vh; left: 16%; }
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
 
-/* Pixel clouds distributed naturally through lower & mid sky */
-.art-cloud--1 { width: 240px; bottom: 72vh; left: 5%; }
-.art-cloud--2 { width: 190px; bottom: 84vh; right: 8%; }
-.art-cloud--3 { width: 260px; bottom: 148vh; left: 12%; }
-.art-cloud--4 { width: 210px; bottom: 205vh; right: 12%; }
-.art-cloud--5 { width: 230px; bottom: 252vh; left: 8%; }
+/* Bigger, richer Cosmos objects (top of the 420vh world) */
+.art-planet {
+  width: 178px;
+  bottom: 368vh;
+  left: 8%;
+  filter: drop-shadow(0 0 18px rgba(109, 40, 217, 0.35));
+}
+
+.art-moon {
+  width: 118px;
+  bottom: 382vh;
+  right: 14%;
+  filter: drop-shadow(0 0 22px rgba(226, 232, 240, 0.35));
+}
+
+.art-rocket {
+  width: 82px;
+  bottom: 326vh;
+  left: 16%;
+  animation: rocketBob 3.6s ease-in-out infinite;
+}
+
+@keyframes rocketBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+/* Bigger, richer Atmosphere objects */
+.art-balloon {
+  width: 112px;
+  bottom: 244vh;
+  right: 15%;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+  animation: balloonFloat 5.2s ease-in-out infinite;
+}
+
+@keyframes balloonFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
+}
+
+.art-eagle {
+  width: 132px;
+  bottom: 178vh;
+  left: 11%;
+  animation: eagleGlide 4.8s ease-in-out infinite;
+}
+
+@keyframes eagleGlide {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(12px, -7px); }
+}
+
+/* Fluffy pixel clouds distributed naturally through lower & mid sky */
+.art-cloud--1 { width: 255px; bottom: 70vh; left: 4%; }
+.art-cloud--2 { width: 210px; bottom: 86vh; right: 9%; }
+.art-cloud--3 { width: 280px; bottom: 146vh; left: 10%; }
+.art-cloud--4 { width: 235px; bottom: 204vh; right: 10%; }
+.art-cloud--5 { width: 245px; bottom: 258vh; left: 6%; }
 
 /* Single grounded horizon — EVERY land structure sits firmly at bottom: 0! */
 .ground-horizon {
@@ -722,6 +795,45 @@ body,
   text-shadow: 0 0 10px rgba(255, 59, 92, 0.4);
 }
 
+/* Close-Match TAB Autocomplete Bar */
+.suggestion-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: -10px;
+  background: var(--surface);
+  border: 1px dashed var(--cyan);
+  color: var(--ink);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.86rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.suggestion-bar:hover {
+  background: rgba(125, 211, 252, 0.14);
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.2);
+}
+
+.suggestion-text strong {
+  color: var(--cyan);
+  letter-spacing: 0.5px;
+}
+
+.tab-kbd {
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.62rem;
+  padding: 3px 7px;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: rgba(125, 211, 252, 0.1);
+  letter-spacing: 1px;
+}
+
 /* Feedback Strip */
 .result-strip {
   background: var(--surface);
@@ -731,6 +843,12 @@ body,
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.result-strip--easter {
+  border-top: 1px solid #ff66c4;
+  border-bottom: 1px solid #ff66c4;
+  box-shadow: 0 0 22px rgba(255, 102, 196, 0.25);
 }
 
 .result-top {
@@ -759,6 +877,42 @@ body,
   font-size: 0.9rem;
   line-height: 1.45;
   color: #cbd5e1;
+}
+
+/* Automatic 5-second rest countdown */
+.rest-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.rest-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  letter-spacing: 1.5px;
+  color: var(--ink-dim);
+}
+
+.rest-sec {
+  font-family: 'Silkscreen', monospace;
+  color: var(--cyan);
+}
+
+.rest-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(148, 175, 204, 0.2);
+  overflow: hidden;
+}
+
+.rest-fill {
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  transition: width 0.95s linear;
 }
 
 /* Round Dots */
@@ -1026,6 +1180,210 @@ body,
   gap: 10px;
   flex-wrap: wrap;
   padding-top: 6px;
+}
+
+/* =========================================================
+   LIGHT MODE — SUNNY FILIPINO DAYTIME THEME
+   ========================================================= */
+.viewport-root[data-theme='light'] {
+  --ink: #0f172a;
+  --ink-dim: #334155;
+  --ink-faint: rgba(15, 23, 42, 0.35);
+  --cyan: #0369a1;
+  --coral: #e11d48;
+  --gold: #b45309;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --hairline: rgba(15, 23, 42, 0.22);
+  color: var(--ink);
+}
+
+.world-backdrop.is-day {
+  background: #38bdf8;
+}
+
+.world-backdrop.is-day .world-canvas {
+  /* Seamless sunny blue sky transitioning smoothly into upper stratosphere & deep space */
+  background: linear-gradient(
+    to top,
+    #15803d 0%,
+    #15803d 5.2%,
+    #bae6fd 5.3%,
+    #7dd3fc 16%,
+    #38bdf8 32%,
+    #0284c7 52%,
+    #1d4ed8 70%,
+    #172554 85%,
+    #070b1e 100%
+  );
+}
+
+.world-backdrop.is-day .world-floor {
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 24%, #15803d 100%);
+  border-top: 3px solid #14532d;
+}
+
+.world-backdrop.is-day .crt-scanlines {
+  opacity: 0.14;
+}
+
+.world-backdrop.is-day .kite-tracker-tag {
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+}
+
+.world-backdrop.is-day .edge-tick {
+  color: rgba(15, 23, 42, 0.45);
+}
+
+.world-backdrop.is-day .edge-tick.is-active {
+  color: #0369a1;
+}
+
+.world-backdrop.is-day .edge-scale {
+  border-right-color: rgba(15, 23, 42, 0.2);
+}
+
+.viewport-root[data-theme='light'] .corner-icon {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #0f172a;
+}
+
+.viewport-root[data-theme='light'] .corner-icon:hover {
+  border-color: #0369a1;
+  background: #ffffff;
+  color: #0369a1;
+}
+
+.viewport-root[data-theme='light'] .chroma-logo {
+  color: #0f172a;
+  text-shadow:
+    -2px 0 0 rgba(225, 29, 72, 0.65),
+    2px 0 0 rgba(2, 132, 199, 0.7);
+}
+
+.viewport-root[data-theme='light'] .stage-meta {
+  color: rgba(15, 23, 42, 0.72);
+}
+
+.viewport-root[data-theme='light'] .hero-watermark {
+  color: #0f172a;
+  text-shadow:
+    -3px 0 0 rgba(225, 29, 72, 0.45),
+    3px 0 0 rgba(2, 132, 199, 0.55);
+}
+
+.viewport-root[data-theme='light'] .hero-tagline {
+  color: #1e293b;
+}
+
+.viewport-root[data-theme='light'] .selector-kicker {
+  color: rgba(15, 23, 42, 0.65);
+}
+
+.viewport-root[data-theme='light'] .round-toggle {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.viewport-root[data-theme='light'] .seg-btn {
+  color: #475569;
+}
+
+.viewport-root[data-theme='light'] .seg-btn.is-active {
+  background: rgba(2, 132, 199, 0.16);
+  color: #0369a1;
+  box-shadow: inset 0 -2px 0 #0369a1;
+}
+
+.viewport-root[data-theme='light'] .launch-cta {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0369a1;
+  border-color: #0369a1;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.22);
+}
+
+.viewport-root[data-theme='light'] .launch-cta:hover {
+  background: #ffffff;
+}
+
+.viewport-root[data-theme='light'] .ghost-btn {
+  background: rgba(255, 255, 255, 0.76);
+  color: #0f172a;
+}
+
+.viewport-root[data-theme='light'] .hero-big-num,
+.viewport-root[data-theme='light'] .prompt-headline {
+  color: #0f172a;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+}
+
+.viewport-root[data-theme='light'] .prompt-sub,
+.viewport-root[data-theme='light'] .result-copy,
+.viewport-root[data-theme='light'] .bearing-copy,
+.viewport-root[data-theme='light'] .help-strip {
+  color: #1e293b;
+}
+
+.viewport-root[data-theme='light'] .terminal-input {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.3);
+}
+
+.viewport-root[data-theme='light'] .terminal-input::placeholder {
+  color: #64748b;
+}
+
+.viewport-root[data-theme='light'] .terminal-submit {
+  background: #0369a1;
+  color: #ffffff;
+  border-color: #0369a1;
+}
+
+.viewport-root[data-theme='light'] .play-stage,
+.viewport-root[data-theme='light'] .summary-stage {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(4px);
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.viewport-root[data-theme='light'] .watermark-apex {
+  color: rgba(15, 23, 42, 0.1);
+}
+
+.viewport-root[data-theme='light'] .section-kicker {
+  color: #0f172a;
+}
+
+.viewport-root[data-theme='light'] .kicker-dim,
+.viewport-root[data-theme='light'] .log-y-label,
+.viewport-root[data-theme='light'] .log-x-label,
+.viewport-root[data-theme='light'] .bell-tick {
+  color: #475569;
+  fill: #475569;
+}
+
+.viewport-root[data-theme='light'] .log-inspector {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+.viewport-root[data-theme='light'] .inspector-ans {
+  color: #0f172a;
+}
+
+.viewport-root[data-theme='light'] .suggestion-bar {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #0369a1;
+  color: #0f172a;
+}
+
+.viewport-root[data-theme='light'] .suggestion-text strong,
+.viewport-root[data-theme='light'] .tab-kbd {
+  color: #0369a1;
+  border-color: #0369a1;
 }
 
 /* =========================================================

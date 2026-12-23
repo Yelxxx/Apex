@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AscentScene from './components/AscentScene';
 import {
   AscentLogChart,
@@ -10,6 +10,7 @@ import { PROMPTS, PROMPT_PACKS, RARITY_CONFIG } from './data/prompts';
 import {
   buildShareText,
   evaluateAnswer,
+  findCloseSuggestion,
   formatAltitude,
   getTierForAltitude,
   pickPrompts,
@@ -17,7 +18,9 @@ import {
 import { playSfx } from './utils/sound';
 
 const STATS_KEY = 'apex_pixel_stats_v1';
+const THEME_KEY = 'apex_pixel_theme_v1';
 const ROUND_TIME_SEC = 25;
+const REST_TIME_SEC = 5;
 
 function loadStats() {
   try {
@@ -37,10 +40,21 @@ function saveStats(stats) {
   }
 }
 
+function loadTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
+
 export default function App() {
   const [phase, setPhase] = useState('start'); // 'start' | 'playing' | 'summary'
   const [roundsCount, setRoundsCount] = useState(5);
   const [promptPack, setPromptPack] = useState('ph'); // 'ph' | 'general' | 'all'
+  const [theme, setTheme] = useState(loadTheme); // 'dark' (night) | 'light' (sunny)
   const [deck, setDeck] = useState([]);
   const [roundIndex, setRoundIndex] = useState(0);
   const [inputValue, setInputValue] = useState('');
@@ -49,6 +63,7 @@ export default function App() {
   const [currentFeedback, setCurrentFeedback] = useState(null);
   const [tryAgainMsg, setTryAgainMsg] = useState('');
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME_SEC);
+  const [restLeft, setRestLeft] = useState(REST_TIME_SEC);
   const [results, setResults] = useState([]);
   const [muted, setMuted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -59,6 +74,62 @@ export default function App() {
   const currentPrompt = deck[roundIndex];
   const currentTier = getTierForAltitude(altitude);
   const activeRarity = currentFeedback ? currentFeedback.rarity : null;
+  const suggestion =
+    phase === 'playing' && !currentFeedback && currentPrompt
+      ? findCloseSuggestion(inputValue, currentPrompt)
+      : null;
+
+  const acceptSuggestion = () => {
+    if (!suggestion) return;
+    playSfx('click', muted);
+    setInputValue(suggestion);
+    setTryAgainMsg('');
+    if (inputRef.current) inputRef.current.focus();
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (e.key === 'Tab' && suggestion) {
+      e.preventDefault();
+      acceptSuggestion();
+    }
+  };
+
+  const toggleTheme = () => {
+    playSfx('click', muted);
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const advanceRound = useCallback(() => {
+    if (roundIndex + 1 >= deck.length) {
+      playSfx('finish', muted);
+      setStats((prev) => {
+        const updated = {
+          matchesPlayed: prev.matchesPlayed + 1,
+          bestAltitude: Math.max(prev.bestAltitude, altitude),
+          totalAltitude: prev.totalAltitude + altitude,
+        };
+        saveStats(updated);
+        return updated;
+      });
+      setPhase('summary');
+    } else {
+      setRoundIndex((i) => i + 1);
+      setInputValue('');
+      setCurrentFeedback(null);
+      setTryAgainMsg('');
+      setTimeLeft(ROUND_TIME_SEC);
+      setRestLeft(REST_TIME_SEC);
+      setLastGain(0);
+    }
+  }, [roundIndex, deck.length, muted, altitude]);
 
   useEffect(() => {
     if (phase === 'playing' && !currentFeedback && inputRef.current) {
@@ -66,7 +137,7 @@ export default function App() {
     }
   }, [phase, roundIndex, currentFeedback]);
 
-  // 25-second countdown per question
+  // 25-second question countdown
   useEffect(() => {
     if (phase !== 'playing' || currentFeedback || !currentPrompt) return;
 
@@ -83,6 +154,7 @@ export default function App() {
       };
       setLastGain(0);
       setTryAgainMsg('');
+      setRestLeft(REST_TIME_SEC);
       setCurrentFeedback(timeoutResult);
       setResults((prev) => [
         ...prev,
@@ -101,18 +173,20 @@ export default function App() {
     return () => clearTimeout(id);
   }, [phase, currentFeedback, currentPrompt, timeLeft, muted]);
 
-  // Allow pressing Enter to advance after round feedback is shown
+  // 5-second automatic rest countdown after answering or timing out
   useEffect(() => {
     if (phase !== 'playing' || !currentFeedback) return;
-    const onKey = (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleNext();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+
+    if (restLeft <= 0) {
+      advanceRound();
+      return;
+    }
+
+    const id = setTimeout(() => {
+      setRestLeft((r) => r - 1);
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [phase, currentFeedback, restLeft, advanceRound]);
 
   const startMatch = (count = roundsCount, pack = promptPack) => {
     playSfx('click', muted);
@@ -127,6 +201,7 @@ export default function App() {
     setCurrentFeedback(null);
     setTryAgainMsg('');
     setTimeLeft(ROUND_TIME_SEC);
+    setRestLeft(REST_TIME_SEC);
     setResults([]);
     setCopied(false);
     setShowHelp(false);
@@ -152,6 +227,7 @@ export default function App() {
     setAltitude(nextAltitude);
     setLastGain(evalResult.altitude);
     setTryAgainMsg('');
+    setRestLeft(REST_TIME_SEC);
     setCurrentFeedback(evalResult);
     setResults((prev) => [
       ...prev,
@@ -161,28 +237,6 @@ export default function App() {
         ...evalResult,
       },
     ]);
-  };
-
-  const handleNext = () => {
-    playSfx('click', muted);
-    if (roundIndex + 1 >= deck.length) {
-      playSfx('finish', muted);
-      const updated = {
-        matchesPlayed: stats.matchesPlayed + 1,
-        bestAltitude: Math.max(stats.bestAltitude, altitude),
-        totalAltitude: stats.totalAltitude + altitude,
-      };
-      setStats(updated);
-      saveStats(updated);
-      setPhase('summary');
-    } else {
-      setRoundIndex((i) => i + 1);
-      setInputValue('');
-      setCurrentFeedback(null);
-      setTryAgainMsg('');
-      setTimeLeft(ROUND_TIME_SEC);
-      setLastGain(0);
-    }
   };
 
   const handleCopyShare = async () => {
@@ -209,11 +263,11 @@ export default function App() {
     PROMPT_PACKS.find((p) => p.id === promptPack) || PROMPT_PACKS[0];
 
   return (
-    <div className="viewport-root">
+    <div className="viewport-root" data-theme={theme}>
       {/* Full-bleed atmospheric pixel sky & horizon */}
-      <AscentScene altitude={altitude} activeRarity={activeRarity} />
+      <AscentScene altitude={altitude} activeRarity={activeRarity} theme={theme} />
 
-      {/* Floating Top-Left Menu Icon (Krillion style) */}
+      {/* Floating Top-Left Menu Icon */}
       <button
         type="button"
         className="corner-icon corner-icon--left"
@@ -230,8 +284,17 @@ export default function App() {
         ≡
       </button>
 
-      {/* Floating Right-Side Vertical Icon Rail (Krillion style) */}
+      {/* Floating Right-Side Vertical Icon Rail */}
       <div className="corner-rail">
+        <button
+          type="button"
+          className="corner-icon"
+          title={theme === 'dark' ? 'Switch to Sunny Day Mode' : 'Switch to Night Mode'}
+          aria-label="Toggle Light/Dark Mode"
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
         <button
           type="button"
           className="corner-icon"
@@ -288,8 +351,8 @@ export default function App() {
             <div className="help-title">HOW TO CLIMB</div>
             <p>
               Answer each prompt within <strong>25 seconds</strong>. Wrong guesses let you
-              keep trying until time runs out. Rarer, more obscure Pinoy &amp; world answers
-              launch you higher — from <strong>Bahay Kubo</strong> to <strong>Deep Cosmos</strong>.
+              keep trying until time runs out. After each round, take a{' '}
+              <strong>5-second breather</strong> while your kite rises automatically!
             </p>
             <button
               type="button"
@@ -306,7 +369,7 @@ export default function App() {
           <section className="start-stage">
             <div className="hero-watermark">APEX</div>
             <p className="hero-tagline">
-              {roundsCount} PROMPTS · 25s EACH · RARER ANSWERS CLIMB HIGHER
+              {roundsCount} PROMPTS · 25s EACH · RARER ANSWERS FLY HIGHER
             </p>
 
             <div className="start-selectors">
@@ -377,7 +440,7 @@ export default function App() {
         {/* PHASE 2: PLAYING SCREEN */}
         {phase === 'playing' && currentPrompt && (
           <section className="play-stage">
-            {/* Big Krillion-style Numeric Readout */}
+            {/* Big Numeric Readout */}
             <div className="altitude-hero">
               <div className="hero-num-row">
                 <span className="hero-big-num">{formatAltitude(altitude)}</span>
@@ -429,6 +492,7 @@ export default function App() {
                 placeholder="Type your answer..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleInputKeyDown}
                 disabled={Boolean(currentFeedback)}
                 autoComplete="off"
               />
@@ -441,14 +505,32 @@ export default function App() {
               </button>
             </form>
 
+            {/* Close-Match Autocomplete Suggestion (Press TAB or Tap) */}
+            {suggestion && !currentFeedback && (
+              <button
+                type="button"
+                className="suggestion-bar"
+                onClick={acceptSuggestion}
+              >
+                <span className="suggestion-text">
+                  ↳ CLOSE MATCH: <strong>{suggestion}</strong>
+                </span>
+                <kbd className="tab-kbd">TAB</kbd>
+              </button>
+            )}
+
             {/* Retry Banner while timer is still running */}
             {tryAgainMsg && !currentFeedback && (
               <div className="retry-line">✕ {tryAgainMsg}</div>
             )}
 
-            {/* Minimal Rarity + Boost Feedback */}
+            {/* Minimal Rarity + Boost Feedback with Automatic 5s Rest Countdown */}
             {currentFeedback && (
-              <div className="result-strip">
+              <div
+                className={`result-strip ${
+                  currentFeedback.isEasterEgg ? 'result-strip--easter' : ''
+                }`}
+              >
                 <div className="result-top">
                   <span
                     className="rarity-tag"
@@ -457,6 +539,7 @@ export default function App() {
                       borderColor: RARITY_CONFIG[currentFeedback.rarity].color,
                     }}
                   >
+                    {currentFeedback.isEasterEgg ? '🥚 SECRET ' : ''}
                     {RARITY_CONFIG[currentFeedback.rarity].label}
                     {currentFeedback.percent !== null
                       ? ` · ${currentFeedback.percent}%`
@@ -470,7 +553,11 @@ export default function App() {
                 </div>
 
                 <p className="result-copy">
-                  {currentFeedback.matched ? (
+                  {currentFeedback.isEasterEgg ? (
+                    <>
+                      <strong>{currentFeedback.matchedLabel}</strong> — {currentFeedback.quip}
+                    </>
+                  ) : currentFeedback.matched ? (
                     <>
                       Matched <strong>{currentFeedback.matchedLabel}</strong> — climbing to{' '}
                       <strong>{formatAltitude(altitude)}</strong>.
@@ -490,13 +577,22 @@ export default function App() {
                   )}
                 </p>
 
-                <button
-                  type="button"
-                  className="launch-cta launch-cta--sm"
-                  onClick={handleNext}
-                >
-                  {roundIndex + 1 >= deck.length ? 'VIEW ASCENT LOG →' : 'NEXT PROMPT →'}
-                </button>
+                <div className="rest-countdown">
+                  <div className="rest-label">
+                    <span>
+                      {roundIndex + 1 >= deck.length
+                        ? 'FINISHING ASCENT'
+                        : 'NEXT PROMPT AUTO-LOADING'}
+                    </span>
+                    <span className="rest-sec">{restLeft}s</span>
+                  </div>
+                  <div className="rest-track">
+                    <div
+                      className="rest-fill"
+                      style={{ width: `${(restLeft / REST_TIME_SEC) * 100}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             )}
 
@@ -529,7 +625,7 @@ export default function App() {
           </section>
         )}
 
-        {/* PHASE 3: SUMMARY SCREEN (KRILLION-INSPIRED!) */}
+        {/* PHASE 3: SUMMARY SCREEN */}
         {phase === 'summary' && (
           <section className="summary-stage">
             <div className="summary-score-row">
