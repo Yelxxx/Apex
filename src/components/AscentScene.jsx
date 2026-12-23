@@ -53,11 +53,92 @@ const ORGANIC_STARS = [
   { x: 82, y: 73, s: 2, c: '#fef08a', tw: false },
 ];
 
+// Spark burst directions (angle in deg, distance multiplier) scaled by rarity!
+const SPARK_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+
+const RARITY_FX = {
+  common: { sparks: 4, rings: 1, streak: false, radius: 34, labelPrefix: '' },
+  uncommon: { sparks: 6, rings: 1, streak: true, radius: 48, labelPrefix: '▲ ' },
+  rare: { sparks: 8, rings: 1, streak: true, radius: 64, labelPrefix: '⚡ ' },
+  epic: { sparks: 10, rings: 2, streak: true, radius: 84, labelPrefix: '★ ' },
+  mythic: { sparks: 12, rings: 3, streak: true, radius: 108, labelPrefix: '✦ ' },
+  easter: { sparks: 12, rings: 3, streak: true, radius: 112, labelPrefix: '🥚 ' },
+};
+
+function KiteBoostFx({ boostEvent, color }) {
+  if (!boostEvent || !boostEvent.rarity || boostEvent.rarity === 'miss') return null;
+  const fx = RARITY_FX[boostEvent.rarity] || RARITY_FX.common;
+  const step = Math.floor(SPARK_ANGLES.length / fx.sparks);
+  const angles = SPARK_ANGLES.filter((_, i) => i % step === 0).slice(0, fx.sparks);
+  const isSpecial = boostEvent.rarity === 'mythic' || boostEvent.rarity === 'easter';
+
+  return (
+    <div
+      key={boostEvent.key}
+      className={`kite-fx-burst kite-fx--${boostEvent.rarity}`}
+      style={{ '--fx-color': color }}
+    >
+      {/* Expanding pixel shockwave ring(s) */}
+      {Array.from({ length: fx.rings }).map((_, i) => (
+        <span
+          key={i}
+          className="kite-fx-ring"
+          style={{ animationDelay: `${i * 0.1}s` }}
+        />
+      ))}
+
+      {/* Upward dash wind streaks / afterburner pillar */}
+      {fx.streak && (
+        <div className="kite-fx-streaks">
+          <span className="fx-streak fx-streak--left" />
+          <span className="fx-streak fx-streak--center" />
+          <span className="fx-streak fx-streak--right" />
+        </div>
+      )}
+
+      {/* Pixel spark burst particles */}
+      {angles.map((deg, i) => {
+        const rad = (deg * Math.PI) / 180;
+        const dist = fx.radius * (i % 2 === 0 ? 1 : 0.72);
+        const tx = Math.round(Math.cos(rad) * dist);
+        const ty = Math.round(Math.sin(rad) * dist);
+        const sparkColor =
+          boostEvent.rarity === 'easter'
+            ? i % 3 === 0
+              ? '#ff66c4'
+              : i % 3 === 1
+                ? '#facc15'
+                : '#38bdf8'
+            : isSpecial && i % 2 === 1
+              ? '#ffffff'
+              : color;
+        return (
+          <span
+            key={deg}
+            className="kite-fx-spark"
+            style={{
+              '--tx': `${tx}px`,
+              '--ty': `${ty}px`,
+              background: sparkColor,
+            }}
+          />
+        );
+      })}
+
+      {/* Floating altitude pop callout */}
+      <div className="kite-fx-callout">
+        {fx.labelPrefix}+{formatAltitude(boostEvent.gain)}
+      </div>
+    </div>
+  );
+}
+
 export default function AscentScene({
   altitude,
   activeRarity,
+  boostEvent = null,
   theme = 'dark',
-  opponent = null, // { name, altitude, activeRarity } when in Versus mode
+  opponent = null, // { name, altitude, activeRarity, boostEvent } when in Versus mode
 }) {
   const tier = getTierForAltitude(altitude);
   const progress = altitudeToProgress(altitude);
@@ -523,32 +604,40 @@ export default function AscentScene({
           }}
         >
           <div
-            className="kite-sprite-wrap"
-            style={{
-              filter: `drop-shadow(0 0 10px ${glowColor}) drop-shadow(0 0 22px ${glowColor})`,
-            }}
+            key={boostEvent ? `dash-${boostEvent.key}` : 'dash-idle'}
+            className={`kite-dash-shell ${
+              boostEvent?.rarity ? `kite-dash--${boostEvent.rarity}` : ''
+            }`}
           >
-            <svg viewBox="0 0 22 30" width="44" height="58" shapeRendering="crispEdges">
-              {/* Classic Filipino Saranggola diamond kite */}
-              <rect x="10" y="1" width="2" height="2" fill="currentColor" />
-              <rect x="8" y="3" width="6" height="2" fill="currentColor" />
-              <rect x="6" y="5" width="10" height="2" fill="currentColor" />
-              <rect x="4" y="7" width="14" height="2" fill="currentColor" />
-              <rect x="2" y="9" width="18" height="2" fill="currentColor" />
-              <rect x="4" y="11" width="14" height="2" fill="currentColor" />
-              <rect x="6" y="13" width="10" height="2" fill="currentColor" />
-              <rect x="8" y="15" width="6" height="2" fill="currentColor" />
-              <rect x="10" y="17" width="2" height="2" fill="currentColor" />
-              {/* Cross-frame glow highlight */}
-              <rect x="10" y="3" width="2" height="14" fill="#ffffff" opacity="0.88" />
-              <rect x="4" y="9" width="14" height="2" fill="#ffffff" opacity="0.88" />
-              {/* Trailing colorful ribbon tail */}
-              <rect x="11" y="19" width="2" height="2" fill="#facc15" />
-              <rect x="9" y="21" width="2" height="2" fill="currentColor" opacity="0.85" />
-              <rect x="11" y="23" width="2" height="2" fill="#ffffff" opacity="0.8" />
-              <rect x="9" y="25" width="2" height="2" fill="currentColor" opacity="0.6" />
-              <rect x="11" y="27" width="2" height="2" fill="#facc15" opacity="0.45" />
-            </svg>
+            <KiteBoostFx boostEvent={boostEvent} color={glowColor} />
+            <div
+              className="kite-sprite-wrap"
+              style={{
+                filter: `drop-shadow(0 0 10px ${glowColor}) drop-shadow(0 0 22px ${glowColor})`,
+              }}
+            >
+              <svg viewBox="0 0 22 30" width="44" height="58" shapeRendering="crispEdges">
+                {/* Classic Filipino Saranggola diamond kite */}
+                <rect x="10" y="1" width="2" height="2" fill="currentColor" />
+                <rect x="8" y="3" width="6" height="2" fill="currentColor" />
+                <rect x="6" y="5" width="10" height="2" fill="currentColor" />
+                <rect x="4" y="7" width="14" height="2" fill="currentColor" />
+                <rect x="2" y="9" width="18" height="2" fill="currentColor" />
+                <rect x="4" y="11" width="14" height="2" fill="currentColor" />
+                <rect x="6" y="13" width="10" height="2" fill="currentColor" />
+                <rect x="8" y="15" width="6" height="2" fill="currentColor" />
+                <rect x="10" y="17" width="2" height="2" fill="currentColor" />
+                {/* Cross-frame glow highlight */}
+                <rect x="10" y="3" width="2" height="14" fill="#ffffff" opacity="0.88" />
+                <rect x="4" y="9" width="14" height="2" fill="#ffffff" opacity="0.88" />
+                {/* Trailing colorful ribbon tail */}
+                <rect x="11" y="19" width="2" height="2" fill="#facc15" />
+                <rect x="9" y="21" width="2" height="2" fill="currentColor" opacity="0.85" />
+                <rect x="11" y="23" width="2" height="2" fill="#ffffff" opacity="0.8" />
+                <rect x="9" y="25" width="2" height="2" fill="currentColor" opacity="0.6" />
+                <rect x="11" y="27" width="2" height="2" fill="#facc15" opacity="0.45" />
+              </svg>
+            </div>
           </div>
           <div className="kite-tracker-tag">
             {opponent && <span className="kite-owner">YOU · </span>}
@@ -581,29 +670,37 @@ export default function AscentScene({
                 <span className="kite-alt">{formatAltitude(opponent.altitude)}</span>
               </div>
               <div
-                className="kite-sprite-wrap kite-sprite-wrap--opp"
-                style={{
-                  filter: `drop-shadow(0 0 10px ${oppGlowColor}) drop-shadow(0 0 22px ${oppGlowColor})`,
-                }}
+                key={opponent.boostEvent ? `opp-dash-${opponent.boostEvent.key}` : 'opp-dash-idle'}
+                className={`kite-dash-shell ${
+                  opponent.boostEvent?.rarity ? `kite-dash--${opponent.boostEvent.rarity}` : ''
+                }`}
               >
-                <svg viewBox="0 0 22 30" width="40" height="52" shapeRendering="crispEdges">
-                  <rect x="10" y="1" width="2" height="2" fill="currentColor" />
-                  <rect x="8" y="3" width="6" height="2" fill="currentColor" />
-                  <rect x="6" y="5" width="10" height="2" fill="currentColor" />
-                  <rect x="4" y="7" width="14" height="2" fill="currentColor" />
-                  <rect x="2" y="9" width="18" height="2" fill="currentColor" />
-                  <rect x="4" y="11" width="14" height="2" fill="currentColor" />
-                  <rect x="6" y="13" width="10" height="2" fill="currentColor" />
-                  <rect x="8" y="15" width="6" height="2" fill="currentColor" />
-                  <rect x="10" y="17" width="2" height="2" fill="currentColor" />
-                  <rect x="10" y="3" width="2" height="14" fill="#ffffff" opacity="0.85" />
-                  <rect x="4" y="9" width="14" height="2" fill="#ffffff" opacity="0.85" />
-                  <rect x="11" y="19" width="2" height="2" fill="#facc15" />
-                  <rect x="9" y="21" width="2" height="2" fill="currentColor" opacity="0.85" />
-                  <rect x="11" y="23" width="2" height="2" fill="#ffffff" opacity="0.75" />
-                  <rect x="9" y="25" width="2" height="2" fill="currentColor" opacity="0.55" />
-                  <rect x="11" y="27" width="2" height="2" fill="#facc15" opacity="0.4" />
-                </svg>
+                <KiteBoostFx boostEvent={opponent.boostEvent} color={oppGlowColor} />
+                <div
+                  className="kite-sprite-wrap kite-sprite-wrap--opp"
+                  style={{
+                    filter: `drop-shadow(0 0 10px ${oppGlowColor}) drop-shadow(0 0 22px ${oppGlowColor})`,
+                  }}
+                >
+                  <svg viewBox="0 0 22 30" width="40" height="52" shapeRendering="crispEdges">
+                    <rect x="10" y="1" width="2" height="2" fill="currentColor" />
+                    <rect x="8" y="3" width="6" height="2" fill="currentColor" />
+                    <rect x="6" y="5" width="10" height="2" fill="currentColor" />
+                    <rect x="4" y="7" width="14" height="2" fill="currentColor" />
+                    <rect x="2" y="9" width="18" height="2" fill="currentColor" />
+                    <rect x="4" y="11" width="14" height="2" fill="currentColor" />
+                    <rect x="6" y="13" width="10" height="2" fill="currentColor" />
+                    <rect x="8" y="15" width="6" height="2" fill="currentColor" />
+                    <rect x="10" y="17" width="2" height="2" fill="currentColor" />
+                    <rect x="10" y="3" width="2" height="14" fill="#ffffff" opacity="0.85" />
+                    <rect x="4" y="9" width="14" height="2" fill="#ffffff" opacity="0.85" />
+                    <rect x="11" y="19" width="2" height="2" fill="#facc15" />
+                    <rect x="9" y="21" width="2" height="2" fill="currentColor" opacity="0.85" />
+                    <rect x="11" y="23" width="2" height="2" fill="#ffffff" opacity="0.75" />
+                    <rect x="9" y="25" width="2" height="2" fill="currentColor" opacity="0.55" />
+                    <rect x="11" y="27" width="2" height="2" fill="#facc15" opacity="0.4" />
+                  </svg>
+                </div>
               </div>
             </div>
           </>

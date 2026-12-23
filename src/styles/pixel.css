@@ -368,6 +368,207 @@ body,
   50% { transform: translateY(-7px) rotate(6deg); }
 }
 
+/* =========================================================
+   RARITY-SCALED KITE POP + UPWARD DASH ANIMATIONS
+   ========================================================= */
+.kite-dash-shell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+}
+
+/* Common: gentle crisp hop */
+.kite-dash--common {
+  animation: kiteDashCommon 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes kiteDashCommon {
+  0% { transform: translateY(6px) scale(0.92, 1.08); }
+  35% { transform: translateY(-12px) scale(1.18); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+/* Uncommon: brisk upward wind pop */
+.kite-dash--uncommon {
+  animation: kiteDashUncommon 0.78s cubic-bezier(0.18, 1, 0.3, 1) forwards;
+}
+
+@keyframes kiteDashUncommon {
+  0% { transform: translateY(10px) scale(0.86, 1.18); }
+  32% { transform: translateY(-22px) scale(1.3); }
+  65% { transform: translateY(-6px) scale(1.06); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+/* Rare: electric sky surge */
+.kite-dash--rare {
+  animation: kiteDashRare 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes kiteDashRare {
+  0% { transform: translateY(14px) scale(0.78, 1.28); filter: brightness(1.4); }
+  30% { transform: translateY(-34px) scale(1.44); filter: brightness(1.7); }
+  62% { transform: translateY(-10px) scale(1.1); filter: brightness(1.2); }
+  100% { transform: translateY(0px) scale(1); filter: brightness(1); }
+}
+
+/* Epic: violet turbo rocket dash */
+.kite-dash--epic {
+  animation: kiteDashEpic 1.05s cubic-bezier(0.14, 1, 0.28, 1) forwards;
+}
+
+@keyframes kiteDashEpic {
+  0% { transform: translateY(18px) scale(0.72, 1.38) rotate(-8deg); filter: brightness(1.6); }
+  28% { transform: translateY(-48px) scale(1.6) rotate(8deg); filter: brightness(2.1); }
+  58% { transform: translateY(-16px) scale(1.16) rotate(-4deg); filter: brightness(1.35); }
+  100% { transform: translateY(0px) scale(1) rotate(0deg); filter: brightness(1); }
+}
+
+/* Mythic: golden supernova hyper-launch + celebratory spin! */
+.kite-dash--mythic {
+  animation: kiteDashMythic 1.25s cubic-bezier(0.12, 1, 0.25, 1) forwards;
+}
+
+@keyframes kiteDashMythic {
+  0% { transform: translateY(22px) scale(0.68, 1.45) rotate(0deg); filter: brightness(1.8); }
+  25% { transform: translateY(-62px) scale(1.78) rotate(360deg); filter: brightness(2.5); }
+  55% { transform: translateY(-22px) scale(1.22) rotate(360deg); filter: brightness(1.5); }
+  100% { transform: translateY(0px) scale(1) rotate(360deg); filter: brightness(1); }
+}
+
+/* Easter Egg: chaotic secret prism double-pop launch! */
+.kite-dash--easter {
+  animation: kiteDashEaster 1.35s cubic-bezier(0.12, 1, 0.25, 1) forwards;
+}
+
+@keyframes kiteDashEaster {
+  0% { transform: translateY(24px) scale(0.65, 1.5) rotate(0deg); filter: brightness(2); }
+  24% { transform: translateY(-68px) scale(1.85) rotate(-360deg); filter: brightness(2.6) hue-rotate(45deg); }
+  52% { transform: translateY(-26px) scale(1.3) rotate(-720deg); filter: brightness(1.8) hue-rotate(0deg); }
+  100% { transform: translateY(0px) scale(1) rotate(-720deg); filter: brightness(1); }
+}
+
+/* FX Overlay Container */
+.kite-fx-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Expanding Shockwave Rings (scaled by rarity!) */
+.kite-fx-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--fx-color);
+  box-shadow: 0 0 12px var(--fx-color);
+  transform: rotate(45deg) scale(0.4);
+  opacity: 0;
+  animation: fxRingPop 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kite-fx--common .kite-fx-ring { --ring-scale: 2.1; }
+.kite-fx--uncommon .kite-fx-ring { --ring-scale: 2.8; }
+.kite-fx--rare .kite-fx-ring { --ring-scale: 3.6; border-width: 3px; }
+.kite-fx--epic .kite-fx-ring { --ring-scale: 4.5; border-width: 3px; }
+.kite-fx--mythic .kite-fx-ring { --ring-scale: 5.6; border-width: 4px; }
+.kite-fx--easter .kite-fx-ring { --ring-scale: 6; border-width: 4px; }
+
+@keyframes fxRingPop {
+  0% { transform: rotate(45deg) scale(0.35); opacity: 0.95; }
+  100% { transform: rotate(45deg) scale(var(--ring-scale, 2.5)); opacity: 0; }
+}
+
+/* Upward Dash Wind Streaks */
+.kite-fx-streaks {
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 90px;
+  pointer-events: none;
+}
+
+.fx-streak {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #ffffff, var(--fx-color), transparent);
+  opacity: 0;
+  animation: fxStreakDash 0.78s ease-out forwards;
+}
+
+.fx-streak--left { left: 6px; height: 48px; animation-delay: 0.04s; }
+.fx-streak--center { left: 50%; width: 3px; height: 76px; transform: translateX(-50%); }
+.fx-streak--right { right: 6px; height: 52px; animation-delay: 0.08s; }
+
+.kite-fx--mythic .fx-streak--center,
+.kite-fx--easter .fx-streak--center {
+  width: 5px;
+  height: 118px;
+  box-shadow: 0 0 14px var(--fx-color);
+}
+
+@keyframes fxStreakDash {
+  0% { transform: translateY(-12px) scaleY(0.3); opacity: 0.95; }
+  40% { transform: translateY(16px) scaleY(1.2); opacity: 0.9; }
+  100% { transform: translateY(56px) scaleY(0.2); opacity: 0; }
+}
+
+/* Pixel Spark Particles */
+.kite-fx-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  box-shadow: 0 0 8px var(--fx-color);
+  opacity: 0;
+  animation: fxSparkFly 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kite-fx--mythic .kite-fx-spark,
+.kite-fx--easter .kite-fx-spark {
+  width: 7px;
+  height: 7px;
+}
+
+@keyframes fxSparkFly {
+  0% { transform: translate(0px, 0px) scale(1.2); opacity: 1; }
+  65% { opacity: 0.95; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+}
+
+/* Floating Altitude Pop Callout */
+.kite-fx-callout {
+  position: absolute;
+  bottom: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.68rem;
+  color: var(--fx-color);
+  text-shadow: 0 2px 0 #000, 0 0 12px var(--fx-color);
+  opacity: 0;
+  animation: fxCalloutRise 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kite-fx--epic .kite-fx-callout { font-size: 0.78rem; }
+.kite-fx--mythic .kite-fx-callout,
+.kite-fx--easter .kite-fx-callout { font-size: 0.9rem; }
+
+@keyframes fxCalloutRise {
+  0% { transform: translate(-50%, 8px) scale(0.6); opacity: 0; }
+  20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+  75% { transform: translate(-50%, -34px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -52px) scale(0.92); opacity: 0; }
+}
+
 /* Right-edge faint altitude ticks + live kite pip */
 .edge-scale {
   position: fixed;

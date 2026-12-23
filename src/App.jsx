@@ -87,6 +87,8 @@ export default function App() {
   const [inputValue, setInputValue] = useState('');
   const [altitude, setAltitude] = useState(0);
   const [lastGain, setLastGain] = useState(0);
+  const [myBoostEvent, setMyBoostEvent] = useState(null);
+  const [oppBoostEvent, setOppBoostEvent] = useState(null);
   const [currentFeedback, setCurrentFeedback] = useState(null);
   const [tryAgainMsg, setTryAgainMsg] = useState('');
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME_SEC);
@@ -223,6 +225,8 @@ export default function App() {
     setInputValue('');
     setAltitude(0);
     setLastGain(0);
+    setMyBoostEvent(null);
+    setOppBoostEvent(null);
     setOppAltitude(0);
     setOppActiveRarity(null);
     setCurrentFeedback(null);
@@ -439,6 +443,13 @@ export default function App() {
       revealedRoundRef.current = roundIndex;
       setOppAltitude((prev) => prev + (oppCurrentLock.altitude || 0));
       setOppActiveRarity(oppCurrentLock.rarity || 'miss');
+      if (oppCurrentLock.matched && oppCurrentLock.altitude > 0) {
+        setOppBoostEvent({
+          key: Date.now() + Math.random(),
+          rarity: oppCurrentLock.rarity || 'common',
+          gain: oppCurrentLock.altitude,
+        });
+      }
       setOppResults((prev) => {
         const next = [...prev];
         next[roundIndex] = oppCurrentLock;
@@ -582,6 +593,7 @@ export default function App() {
     setInputValue('');
     setAltitude(0);
     setLastGain(0);
+    setMyBoostEvent(null);
     setCurrentFeedback(null);
     setTryAgainMsg('');
     setTimeLeft(ROUND_TIME_SEC);
@@ -610,6 +622,11 @@ export default function App() {
     playSfx(evalResult.rarity, muted);
     setAltitude(nextAltitude);
     setLastGain(evalResult.altitude);
+    setMyBoostEvent({
+      key: Date.now() + Math.random(),
+      rarity: evalResult.rarity,
+      gain: evalResult.altitude,
+    });
     setTryAgainMsg('');
     setRestLeft(REST_TIME_SEC);
     setCurrentFeedback(evalResult);
@@ -681,6 +698,7 @@ export default function App() {
           name: oppName,
           altitude: oppAltitude,
           activeRarity: oppActiveRarity,
+          boostEvent: oppBoostEvent,
         }
       : null;
 
@@ -690,6 +708,7 @@ export default function App() {
       <AscentScene
         altitude={altitude}
         activeRarity={activeRarity}
+        boostEvent={myBoostEvent}
         theme={theme}
         opponent={opponentSceneProp}
       />
