@@ -33,6 +33,14 @@ const THEME_KEY = 'apex_pixel_theme_v1';
 const NAME_KEY = 'apex_player_name_v1';
 const ROUND_TIME_SEC = 25;
 const REST_TIME_SEC = 5;
+const LEGEND_RARITIES = [
+  { key: 'common', label: 'COMMON' },
+  { key: 'uncommon', label: 'UNCOMMON' },
+  { key: 'rare', label: 'RARE' },
+  { key: 'epic', label: 'EPIC' },
+  { key: 'mythic', label: 'MYTHIC' },
+  { key: 'easter', label: 'SECRET' },
+];
 
 function loadStats() {
   try {
@@ -724,6 +732,34 @@ export default function App() {
         ≡
       </button>
 
+      {/* Floating Left-Side Rarity Legend */}
+      <aside className="rarity-legend" aria-label="Rarity color legend">
+        <div className="rarity-legend-title">RARITY</div>
+        <ul className="rarity-legend-list">
+          {LEGEND_RARITIES.map(({ key, label }) => {
+            const cfg = RARITY_CONFIG[key];
+            const isCurrent = activeRarity === key;
+            return (
+              <li
+                key={key}
+                className={`rarity-legend-item ${isCurrent ? 'is-active' : ''}`}
+              >
+                <span
+                  className="rarity-swatch"
+                  style={{
+                    background: cfg.color,
+                    boxShadow: isCurrent
+                      ? `0 0 10px ${cfg.color}`
+                      : `0 0 5px ${cfg.color}`,
+                  }}
+                />
+                <span className="rarity-legend-label">{label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
+
       {/* Floating Right-Side Vertical Icon Rail */}
       <div className="corner-rail">
         <button
@@ -801,6 +837,20 @@ export default function App() {
               invite a friend with your room link and race two kites live — highest total
               altitude wins!
             </p>
+            <div className="help-legend">
+              {LEGEND_RARITIES.map(({ key, label }) => {
+                const cfg = RARITY_CONFIG[key];
+                return (
+                  <span key={key} className="help-legend-chip">
+                    <span
+                      className="rarity-swatch"
+                      style={{ background: cfg.color }}
+                    />
+                    <span>{label}</span>
+                  </span>
+                );
+              })}
+            </div>
             <button
               type="button"
               className="ghost-btn"

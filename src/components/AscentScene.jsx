@@ -707,12 +707,22 @@ export default function AscentScene({
         )}
       </div>
 
-      {/* Right-edge altitude scale ruler with live kite tracker pip(s) */}
+      {/* Right-edge altitude scale ruler with responsive fill bar & live kite pip(s) */}
       <div className="edge-scale">
+        <div className="edge-track-rail">
+          <div
+            className="edge-progress-fill"
+            style={{
+              height: `${progress * 100}%`,
+              background: `linear-gradient(to top, rgba(125, 211, 252, 0.35), ${glowColor})`,
+              boxShadow: `0 0 10px ${glowColor}`,
+            }}
+          />
+        </div>
         {opponent && (
           <div
             className="edge-kite-pip edge-kite-pip--opp"
-            title={opponent.name}
+            title={`${opponent.name}: ${formatAltitude(opponent.altitude)}`}
             style={{
               bottom: `${oppProgress * 100}%`,
               background: oppGlowColor,
@@ -722,17 +732,29 @@ export default function AscentScene({
         )}
         <div
           className="edge-kite-pip"
-          title="You"
+          title={`You: ${formatAltitude(altitude)}`}
           style={{
             bottom: `${progress * 100}%`,
             background: glowColor,
-            boxShadow: `0 0 8px ${glowColor}`,
+            boxShadow: `0 0 10px ${glowColor}`,
           }}
         />
-        {[...ALTITUDE_TIERS].reverse().map((t) => {
+        <div
+          className={`edge-tick edge-tick--apex ${progress >= 0.95 ? 'is-passed' : ''}`}
+          style={{ bottom: '100%' }}
+        >
+          <span>∞</span>
+        </div>
+        {ALTITUDE_TIERS.map((t) => {
           const active = t.id === tier.id;
+          const passed = altitude >= t.min;
+          const tickPct = altitudeToProgress(t.min) * 100;
           return (
-            <div key={t.id} className={`edge-tick ${active ? 'is-active' : ''}`}>
+            <div
+              key={t.id}
+              className={`edge-tick ${passed ? 'is-passed' : ''} ${active ? 'is-active' : ''}`}
+              style={{ bottom: `${tickPct}%` }}
+            >
               <span>{t.min >= 1000 ? `${t.min / 1000}km` : `${t.min}m`}</span>
             </div>
           );
