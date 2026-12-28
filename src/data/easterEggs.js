@@ -1,9 +1,12 @@
+import { EXTRA_EASTER_EGGS_PART1 } from './extraEasterEggsPart1.js';
+import { EXTRA_EASTER_EGGS_PART2 } from './extraEasterEggsPart2.js';
+
 // =========================================================
 // SECRET EASTER EGG ANSWERS (Hidden from TAB hints & spoilers!)
 // Easy to customize: add a prompt id and list of cheeky answers!
 // =========================================================
 
-export const PROMPT_EASTER_EGGS = {
+const BASE_EASTER_EGGS = {
   // --- GENERAL PROMPTS ---
   'gen-things-cold': [
     {
@@ -554,3 +557,21 @@ export const PROMPT_EASTER_EGGS = {
     },
   ],
 };
+
+function expandTuple([label, aliases = [], altitude = 30500, quip = 'Secret out-of-the-box answer unlocked!']) {
+  return { label, aliases, altitude, quip };
+}
+
+const MERGED_EASTER_EGGS = {};
+for (const [id, list] of Object.entries(BASE_EASTER_EGGS)) {
+  MERGED_EASTER_EGGS[id] = [...list];
+}
+
+for (const pack of [EXTRA_EASTER_EGGS_PART1, EXTRA_EASTER_EGGS_PART2]) {
+  for (const [id, tuples] of Object.entries(pack)) {
+    const existing = MERGED_EASTER_EGGS[id] || [];
+    MERGED_EASTER_EGGS[id] = [...existing, ...tuples.map(expandTuple)];
+  }
+}
+
+export const PROMPT_EASTER_EGGS = MERGED_EASTER_EGGS;

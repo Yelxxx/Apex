@@ -7,6 +7,7 @@ import { DEEP_GENERAL_PROMPTS } from './deepGeneralPrompts.js';
 import { SCIENCE_PROMPTS } from './sciencePrompts.js';
 import { COLOR_PROMPTS } from './colorPrompts.js';
 import { APPS_BRANDS_FACTS_PROMPTS } from './appsBrandsFactsPrompts.js';
+import { EXTRA_GENERAL_PROMPTS_20 } from './extraGeneralPrompts20.js';
 import { EXPANDED_ANSWERS_PART1 } from './expandedAnswersPart1.js';
 import { EXPANDED_ANSWERS_PART2 } from './expandedAnswersPart2.js';
 
@@ -1547,6 +1548,7 @@ const RAW_PROMPTS = [
   ...SCIENCE_PROMPTS,
   ...COLOR_PROMPTS,
   ...APPS_BRANDS_FACTS_PROMPTS,
+  ...EXTRA_GENERAL_PROMPTS_20,
 ];
 
 const EXPANDED_MAP = {
