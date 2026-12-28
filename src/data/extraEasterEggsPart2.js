@@ -363,4 +363,44 @@ export const EXTRA_EASTER_EGGS_PART2 = {
     ['Shrek', ['goku', 'naruto', 'pikachu'], 31500, 'Wait — still an absolute legend, +31.5 km!'],
     ['Me', ['my life', 'clown', 'npc'], 31000, 'Living life with cartoon physics daily!'],
   ],
+
+  // =========================================================================
+  // REQUESTED TOPIC PROMPTS (9 NEW) — 2 SECRET ANSWERS EACH
+  // =========================================================================
+  'gen-basketball-players': [
+    ['Hanamichi Sakuragi', ['sakuragi', 'rukawa', 'kuroko', 'aomine'], 32000, 'Rebound King of Shohoku — anime dunk +32 km!'],
+    ['Air Bud', ['bugs bunny', 'lola bunny', 'troy bolton'], 31500, 'Ain’t no rule saying a dog can’t hit +31.5 km!'],
+  ],
+  'gen-sports-equipment': [
+    ['Water Bottle', ['energy drink', 'gatorade', 'towel'], 31000, 'Most important piece of gear on the bench!'],
+    ['Plot Armor', ['lightsaber', 'broomstick', 'nimbus 2000'], 32000, 'Banned by the Olympic Committee — +32 km!'],
+  ],
+  'gen-cancer-types': [
+    ['Zodiac Sign', ['cancer zodiac', 'crab', 'june', 'july'], 31500, 'Astrology plot twist — June/July babies rise!'],
+    ['Toxic Teammate', ['ranked teammate', 'twitter', 'cancel culture'], 31500, 'The internet’s most famous metaphor!'],
+  ],
+  'gen-shape-square': [
+    ['Steve', ['minecraft steve', 'my head', 'brick'], 31500, 'Peak low-poly voxel geometry!'],
+    ['Be There or Be Square', ['me', 'nerd', 'lame'], 31500, 'You weren’t there — so you’re officially square!'],
+  ],
+  'gen-shape-triangle': [
+    ['Love Triangle', ['drama', 'third wheel'], 32000, 'Messiest triangle in every drama series!'],
+    ['Phineas', ['phineas head', 'dorito chip'], 31500, 'Hey Ferb, I know what we’re flying today!'],
+  ],
+  'gen-shape-cylinder': [
+    ['Lightsaber', ['lightsaber hilt', 'burrito', 'lumpia'], 32000, 'An elegant cylinder from a more civilized age!'],
+    ['My Cat', ['long cat', 'sausage', 'hotdog'], 31500, 'Scientifically proven: cats are liquid cylinders!'],
+  ],
+  'gen-shape-ring': [
+    ['Zero', ['0', 'my grades', 'my bank account'], 31500, 'Painfully accurate donut-shaped score!'],
+    ['Elden Ring', ['ring doorbell', 'boxing ring'], 32000, 'Arise, ye Tarnished — +32 km grace!'],
+  ],
+  'gen-rappers-hiphop': [
+    ['Parappa', ['parappa the rapper', 'boyfriend fnf', 'fnf'], 32000, 'I gotta believe! Legendary rhythm rapper!'],
+    ['Mom Scolding', ['my mom', 'auctioneer', 'fast talker'], 31500, 'Dropping 400 words per minute without breathing!'],
+  ],
+  'gen-pop-solo-singers': [
+    ['Hatsune Miku', ['miku', 'vocaloid'], 32000, 'World is hers — virtual diva +32 km!'],
+    ['Me in the Shower', ['me', 'myself', 'shower singer', 'rick astley'], 31500, 'Grammy-winning acoustics behind the shower curtain!'],
+  ],
 };
