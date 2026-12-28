@@ -403,4 +403,60 @@ export const EXTRA_EASTER_EGGS_PART2 = {
     ['Hatsune Miku', ['miku', 'vocaloid'], 32000, 'World is hers — virtual diva +32 km!'],
     ['Me in the Shower', ['me', 'myself', 'shower singer', 'rick astley'], 31500, 'Grammy-winning acoustics behind the shower curtain!'],
   ],
+
+  // =========================================================================
+  // POPULAR PICK PROMPTS (13 NEW) — 2 SECRET ANSWERS EACH
+  // =========================================================================
+  'gen-color-green': [
+    ['Green Flag', ['green flags', 'him', 'her'], 31500, 'Rare healthy relationship unlocked — +31.5 km!'],
+    ['Touch Grass', ['go outside', 'envy', 'jealousy'], 31500, 'Green with envy, flying into space!'],
+  ],
+  'gen-color-pink': [
+    ['Blackpink', ['blackpink in your area', 'blink'], 32000, 'BLACKPINK in your stratosphere!'],
+    ['Wednesday', ['on wednesdays we wear pink', 'mean girls', 'pink tax'], 31500, 'On Wednesdays we wear pink — +31.5 km!'],
+  ],
+  'gen-things-soft': [
+    ['My Heart', ['my feelings', 'me', 'softie'], 31500, 'Certified softie — handle with care!'],
+    ['Software', ['soft launch', 'soft drink'], 31500, 'Technically soft... peak pun +31.5 km!'],
+  ],
+  'gen-things-sharp': [
+    ['My Jawline', ['jawline', 'my wit', 'my tongue', 'me'], 31500, 'Careful, you could cut glass with that jawline!'],
+    ['C Sharp', ['c#', 'f sharp', 'looking sharp'], 32000, 'Musicians and programmers both cheered!'],
+  ],
+  'gen-things-that-fly': [
+    ['Time', ['time flies', 'my money', 'my weekend', 'paycheck'], 32000, 'Time flies when you’re dodging common answers!'],
+    ['Flying Ipis', ['ipis', 'cockroach', 'flying cockroach', 'tsinelas'], 32500, 'EVERYBODY RUN — +32.5 km panic boost!'],
+  ],
+  'gen-anime-characters': [
+    ['Truck-kun', ['truck kun', 'isekai truck'], 32500, 'Sending protagonists to another world since 2012!'],
+    ['Shrek', ['cory', 'spongebob', 'camera man'], 31500, 'Top-rated anime protagonist on MyAnimeList!'],
+  ],
+  'gen-kpop-groups-idols': [
+    ['PSY', ['gangnam style', 'oppa gangnam style'], 32000, 'Oppa Gangnam Style broke YouTube first!'],
+    ['BINI', ['sb19', 'ppop', 'p-pop'], 32000, 'P-Pop Rise!! Pantropiko straight into orbit!'],
+  ],
+  'gen-kdramas': [
+    ['White Truck of Doom', ['truck of doom', 'amnesia', 'umbrella scene'], 32000, 'Episode 12 plot twist incoming!'],
+    ['Subway Sandwich', ['subway', 'kopiko', 'product placement'], 31500, 'Sponsored by your favorite K-Drama snack!'],
+  ],
+  'gen-fictional-duos': [
+    ['Me and My Bed', ['me and sleep', 'me and my phone', 'me and coffee'], 31500, 'Greatest love story never told!'],
+    ['Ctrl C and Ctrl V', ['ctrl c ctrl v', 'copy and paste', 'netflix and chill'], 32000, 'Carried every student since 1995!'],
+  ],
+  'gen-movie-franchises': [
+    ['Enteng Kabisote', ['shake rattle and roll', 'mmff'], 32000, 'December 25 Philippine cinema royalty!'],
+    ['Family', ['dom toretto', 'fast 99', 'fast and furious 20'], 31500, 'Nothing is stronger than family — +31.5 km!'],
+  ],
+  'gen-youtubers-streamers': [
+    ['Like and Subscribe', ['smash that like button', 'hit the bell', 'bell icon'], 31500, 'Don’t forget to smash that altitude button!'],
+    ['Raid Shadow Legends', ['nordvpn', 'squarespace', 'sponsor'], 32000, 'Before we climb, a word from today’s sponsor!'],
+  ],
+  'gen-childhood-toys': [
+    ['Cardboard Box', ['empty box', 'cool stick', 'stick'], 32000, 'Spent $80 on a toy, played with the box instead!'],
+    ['My Feelings', ['my heart', 'feelings', 'emotions'], 31500, 'Painfully relatable — +31.5 km!'],
+  ],
+  'gen-countries-asia': [
+    ['Konoha', ['hidden leaf', 'wano', 'fire nation'], 32000, 'Hidden anime nation officially on the map!'],
+    ['Biringan', ['wakanda', 'atlantis'], 31500, 'Secret archipelago unlocked!'],
+  ],
 };
