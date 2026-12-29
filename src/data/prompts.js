@@ -10,6 +10,7 @@ import { APPS_BRANDS_FACTS_PROMPTS } from './appsBrandsFactsPrompts.js';
 import { EXTRA_GENERAL_PROMPTS_20 } from './extraGeneralPrompts20.js';
 import { REQUESTED_TOPIC_PROMPTS } from './requestedTopicPrompts.js';
 import { POPULAR_PICK_PROMPTS } from './popularPickPrompts.js';
+import { GLOBAL_TOPICS_PROMPTS } from './globalTopicsPrompts.js';
 import { EXPANDED_ANSWERS_PART1 } from './expandedAnswersPart1.js';
 import { EXPANDED_ANSWERS_PART2 } from './expandedAnswersPart2.js';
 
@@ -1553,6 +1554,7 @@ const RAW_PROMPTS = [
   ...EXTRA_GENERAL_PROMPTS_20,
   ...REQUESTED_TOPIC_PROMPTS,
   ...POPULAR_PICK_PROMPTS,
+  ...GLOBAL_TOPICS_PROMPTS,
 ];
 
 const EXPANDED_MAP = {

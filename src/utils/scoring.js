@@ -175,17 +175,182 @@ export function formatAltitude(meters) {
   return `${Math.round(meters).toLocaleString()} m`;
 }
 
+const SHUFFLE_BAG_KEY = 'apex_shuffle_bag_v1';
+const MEMORY_BAGS = {};
+
+function randomFloat() {
+  try {
+    if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      globalThis.crypto.getRandomValues(buf);
+      return buf[0] / 4294967296;
+    }
+  } catch {
+    // fallback to Math.random
+  }
+  return Math.random();
+}
+
+function secureShuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(randomFloat() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getThemeGroup(prompt) {
+  const id = prompt?.id || '';
+  if (id.startsWith('gen-color-') || id === 'gen-things-yellow' || id === 'gen-colors') {
+    return 'color';
+  }
+  if (id.startsWith('gen-shape-') || id === 'gen-things-round' || id === 'gen-geometry-shapes') {
+    return 'shape';
+  }
+  if (
+    id === 'gen-places-europe' ||
+    id === 'gen-countries-americas-africa' ||
+    id === 'gen-countries-asia' ||
+    id === 'gen-world-countries' ||
+    id === 'gen-un-members'
+  ) {
+    return 'country';
+  }
+  if (
+    id === 'gen-things-cold' ||
+    id === 'gen-things-hot' ||
+    id === 'gen-things-loud' ||
+    id === 'gen-things-sticky' ||
+    id === 'gen-things-fast' ||
+    id === 'gen-things-soft' ||
+    id === 'gen-things-sharp'
+  ) {
+    return 'attribute';
+  }
+  return null;
+}
+
+function loadBags() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(SHUFFLE_BAG_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { ...MEMORY_BAGS };
+}
+
+function saveBags(bags) {
+  Object.assign(MEMORY_BAGS, bags);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(SHUFFLE_BAG_KEY, JSON.stringify(bags));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function pickPrompts(allPrompts, count, pack = 'ph') {
   const filtered =
     pack === 'all'
       ? allPrompts
       : allPrompts.filter((p) => (p.pack || 'ph') === pack);
-  const copy = [...filtered];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+
+  const targetCount = Math.min(count, filtered.length);
+  if (targetCount <= 0) return [];
+
+  const promptMap = new Map(filtered.map((p) => [p.id, p]));
+  const allIds = filtered.map((p) => p.id);
+  const validSet = new Set(allIds);
+
+  const bags = loadBags();
+  const packBag = bags[pack] || { remaining: [], seen: [] };
+
+  // Prune any obsolete IDs and seamlessly fold in any newly deployed prompts
+  let remaining = (Array.isArray(packBag.remaining) ? packBag.remaining : []).filter((id) =>
+    validSet.has(id)
+  );
+  let seen = (Array.isArray(packBag.seen) ? packBag.seen : []).filter(
+    (id) => validSet.has(id) && !remaining.includes(id)
+  );
+
+  const knownSet = new Set([...remaining, ...seen]);
+  const brandNewIds = allIds.filter((id) => !knownSet.has(id));
+  if (brandNewIds.length > 0) {
+    remaining = secureShuffle([...remaining, ...brandNewIds]);
   }
-  return copy.slice(0, Math.min(count, copy.length));
+
+  // First time ever (or empty bag): fill with a freshly shuffled full deck
+  if (remaining.length === 0) {
+    remaining = secureShuffle(allIds);
+    seen = [];
+  }
+
+  const picked = [];
+  const pickedIdSet = new Set();
+  const usedGroups = new Set();
+
+  const drawFromRemaining = (enforceThemeDiversity) => {
+    const nextRemaining = [];
+    for (const id of remaining) {
+      if (picked.length >= targetCount) {
+        nextRemaining.push(id);
+        continue;
+      }
+      if (pickedIdSet.has(id)) continue;
+
+      const promptObj = promptMap.get(id);
+      const group = getThemeGroup(promptObj);
+      if (enforceThemeDiversity && group && usedGroups.has(group)) {
+        // Keep it in the bag for a future match so this game stays varied!
+        nextRemaining.push(id);
+        continue;
+      }
+
+      picked.push(promptObj);
+      pickedIdSet.add(id);
+      if (group) usedGroups.add(group);
+    }
+    remaining = nextRemaining;
+  };
+
+  // Pass 1: Draw from current bag while avoiding same-theme clusters in one match
+  drawFromRemaining(true);
+
+  // If the current bag didn't have enough left, refill & reshuffle a fresh cycle!
+  if (picked.length < targetCount) {
+    // Keep the last batch of seen prompts away from the very front of the new cycle
+    const recentCooldown = new Set(seen.slice(-Math.min(15, Math.floor(allIds.length / 3))));
+    const freshPool = allIds.filter((id) => !pickedIdSet.has(id) && !remaining.includes(id));
+    const frontPool = secureShuffle(freshPool.filter((id) => !recentCooldown.has(id)));
+    const backPool = secureShuffle(freshPool.filter((id) => recentCooldown.has(id)));
+
+    remaining = [...remaining, ...frontPool, ...backPool];
+    seen = [];
+
+    // Pass 2: Draw remaining slots with theme diversity
+    drawFromRemaining(true);
+
+    // Pass 3 (safety fallback): Relax theme diversity if still short
+    if (picked.length < targetCount) {
+      drawFromRemaining(false);
+    }
+  }
+
+  // Update seen list & persist bag per category pack
+  const nextSeen = [...seen, ...picked.map((p) => p.id)];
+  bags[pack] = { remaining, seen: nextSeen };
+  saveBags(bags);
+
+  // Shuffle final hand so even cross-cycle draws have unpredictable round order
+  return secureShuffle(picked);
 }
 
 export function buildShareText({ roundsCount, totalAltitude, results, pack = 'ph' }) {

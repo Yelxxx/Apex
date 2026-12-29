@@ -459,4 +459,44 @@ export const EXTRA_EASTER_EGGS_PART2 = {
     ['Konoha', ['hidden leaf', 'wano', 'fire nation'], 32000, 'Hidden anime nation officially on the map!'],
     ['Biringan', ['wakanda', 'atlantis'], 31500, 'Secret archipelago unlocked!'],
   ],
+
+  // =========================================================================
+  // GLOBAL TOPICS PROMPTS (9 NEW) — 2 SECRET ANSWERS EACH
+  // =========================================================================
+  'gen-disney-royalty': [
+    ['Shrek', ['fiona', 'princess fiona', 'lord farquaad'], 32000, 'Honorary Disney Princess of the Swamp!'],
+    ['Anastasia', ['princess peach', 'princess zelda', 'princess bubblegum'], 31500, 'Wait — NOT Disney, yet everyone thinks so! +31.5 km!'],
+  ],
+  'gen-superhero-teams-sidekicks': [
+    ['Powerpuff Girls', ['sailor scouts', 'straw hat pirates'], 32000, 'Sugar, spice, and +32 km altitude!'],
+    ['Player 2', ['luigi', 'my best friend', 'tails'], 31500, 'Every hero needs a Player 2 with the unplugged controller!'],
+  ],
+  'gen-animated-villains': [
+    ['Swiper', ['wile e coyote', 'tom the cat', 'gargamel'], 31500, 'Swiper no swiping your +31.5 km boost!'],
+    ['Homework', ['monday', 'bedtime', 'alarm clock'], 31500, 'The undisputed arch-nemesis of childhood!'],
+  ],
+  'gen-casual-clothing-brands': [
+    ['Ukay-Ukay', ['ukay', 'thrift store', 'hand me down'], 32000, 'Legendary ₱99 vintage mall haul!'],
+    ['Pambahay', ['free tshirt', 'election shirt', 'pajamas'], 31500, 'Nothing beats a 10-year-old stretched-out home shirt!'],
+  ],
+  'gen-philosophers': [
+    ['Master Oogway', ['oogway', 'uncle iroh', 'yoda'], 32500, 'There are no accidents — +32.5 km wisdom!'],
+    ['Shower Thoughts', ['me at 3am', '3am thoughts', 'overthinking'], 31500, 'Peak existential philosophy at 3:14 AM!'],
+  ],
+  'gen-un-members': [
+    ['Vatican City', ['holy see', 'vatican', 'observer state'], 32500, 'Plot twist: Vatican City is a UN Observer, not a Member State!'],
+    ['Wakanda', ['atlantis', 'narnia', 'fire nation'], 31500, 'Permanent seat on the Fictional Security Council!'],
+  ],
+  'gen-historical-figures': [
+    ['Forrest Gump', ['doctor who', 'time traveler', 'bill and ted'], 32000, 'Somehow showed up in every single history photo!'],
+    ['Homework Inventor', ['guy who invented homework', 'roberto nevilis'], 31500, 'Students worldwide still want a word with him!'],
+  ],
+  'gen-flowers': [
+    ['Flour', ['all purpose flour', 'wheat flour', 'baking flour'], 32000, '10/10 homophone dad joke — baked straight to space!'],
+    ['Cauliflower', ['broccoli', 'wallflower'], 31500, 'Technically edible flower energy — +31.5 km!'],
+  ],
+  'gen-world-countries': [
+    ['Africa', ['europe', 'asia', 'continent'], 31500, 'Wait... that’s a continent! Classic geography meme +31.5 km!'],
+    ['Atlantis', ['wakanda', 'westeros', 'middle earth'], 32000, 'Hidden nation unlocked off the world map!'],
+  ],
 };
