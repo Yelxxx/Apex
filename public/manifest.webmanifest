@@ -1,0 +1,32 @@
+{
+  "name": "APEX — Pixel Rarity Ascent",
+  "short_name": "APEX",
+  "description": "Retro pixel Filipino-flavored rarity trivia game. Rarer answers fly your saranggola higher into the galaxy!",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07111d",
+  "theme_color": "#07111d",
+  "categories": ["games", "trivia", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

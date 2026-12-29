@@ -108,6 +108,10 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [loadingDeck, setLoadingDeck] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const [stats, setStats] = useState(loadStats);
 
   // Versus 1v1 custom room state
@@ -174,6 +178,51 @@ export default function App() {
     setRematchRequested(false);
     clearRoomParamFromUrl();
   }, []);
+
+  // Sync mobile browser / standalone PWA status bar color with Light/Dark theme
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#38bdf8' : '#07111d');
+    }
+  }, [theme]);
+
+  // Listen for PWA install prompt & online/offline status
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    const onOnline = () => setIsOffline(false);
+    const onOffline = () => setIsOffline(true);
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    playSfx('click', muted);
+    installPrompt.prompt();
+    try {
+      const choice = await installPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        setInstallPrompt(null);
+      }
+    } catch {
+      setInstallPrompt(null);
+    }
+  };
 
   // Cleanup peer connection on unmount & prefetch prompt bank during idle time
   useEffect(() => {
@@ -317,6 +366,10 @@ export default function App() {
 
   // Host: Create custom 1v1 room
   const handleCreateRoom = () => {
+    if (isOffline) {
+      setPvpError('1v1 Versus needs internet — Solo Mode works 100% offline!');
+      return;
+    }
     playSfx('click', muted);
     destroyPvpSession();
     const code = generateRoomCode(6);
@@ -363,6 +416,10 @@ export default function App() {
   // Guest: Join friend's custom 1v1 room
   const handleJoinRoom = (e) => {
     if (e) e.preventDefault();
+    if (isOffline) {
+      setPvpError('1v1 Versus needs internet — Solo Mode works 100% offline!');
+      return;
+    }
     const cleaned = sanitizeRoomCode(joinCodeInput);
     if (cleaned.length < 4) {
       setPvpError('Enter the 6-character room code from your friend.');
@@ -837,6 +894,7 @@ export default function App() {
         <header className="stage-header">
           <span className="chroma-logo">APEX</span>
           <span className="stage-meta">
+            {isOffline && <span className="offline-pill">OFFLINE · </span>}
             {phase === 'start' &&
               `${isVersus ? 'CUSTOM 1v1' : 'THE UNLI ASCENT'} · ${activePackMeta.label}`}
             {phase === 'lobby' && `CUSTOM ROOM · ${roomCode}`}
@@ -859,6 +917,10 @@ export default function App() {
               secret <strong>Easter Egg</strong> answers! In <strong>Versus 1v1</strong>,
               invite a friend with your room link and race two kites live — highest total
               altitude wins!
+            </p>
+            <p className="help-pwa-tip">
+              <strong>Install App (Offline Solo):</strong> Tap <strong>INSTALL APP</strong>{' '}
+              on Android/PC, or tap <strong>Share → Add to Home Screen</strong> on iPhone/iPad.
             </p>
             <div className="help-legend">
               {LEGEND_RARITIES.map(({ key, label }) => {
@@ -970,6 +1032,16 @@ export default function App() {
                 >
                   {loadingDeck ? 'LOADING DECK...' : 'BEGIN ASCENT ▲'}
                 </button>
+
+                {installPrompt && (
+                  <button
+                    type="button"
+                    className="ghost-btn install-pwa-btn"
+                    onClick={handleInstallPwa}
+                  >
+                    ⬇ INSTALL APEX APP
+                  </button>
+                )}
 
                 <div className="micro-stats">
                   <div>

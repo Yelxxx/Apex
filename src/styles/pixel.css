@@ -980,6 +980,26 @@ input {
   color: #fff;
 }
 
+.install-pwa-btn {
+  border-color: rgba(125, 211, 252, 0.55);
+  color: var(--cyan);
+}
+
+.install-pwa-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(125, 211, 252, 0.14);
+}
+
+.offline-pill {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.help-pwa-tip {
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
+
 .micro-stats {
   display: flex;
   gap: 28px;
@@ -1824,6 +1844,15 @@ input {
   background: rgba(255, 255, 255, 0.92);
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.28);
+}
+
+.viewport-root[data-theme='light'] .install-pwa-btn {
+  color: #0369a1;
+  border-color: #0369a1;
+}
+
+.viewport-root[data-theme='light'] .offline-pill {
+  color: #b45309;
 }
 
 .viewport-root[data-theme='light'] .hero-big-num,
