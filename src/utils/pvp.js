@@ -1,6 +1,13 @@
-import Peer from 'peerjs';
-import { RARITY_CONFIG } from '../data/prompts.js';
+import { RARITY_CONFIG } from '../data/config.js';
 import { formatAltitude, getTierForAltitude } from './scoring.js';
+
+let peerClassPromise = null;
+function loadPeerClass() {
+  if (!peerClassPromise) {
+    peerClassPromise = import('peerjs').then((mod) => mod.default || mod);
+  }
+  return peerClassPromise;
+}
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const PEER_PREFIX = 'apex-pvp-';
@@ -51,50 +58,67 @@ export function createHostSession({
   onError,
 }) {
   const peerId = `${PEER_PREFIX}${code}`;
-  const peer = new Peer(peerId, { debug: 0 });
+  let peer = null;
   let activeConn = null;
+  let destroyed = false;
 
-  peer.on('open', () => {
-    onReady?.(code);
-  });
+  loadPeerClass()
+    .then((Peer) => {
+      if (destroyed) return;
+      peer = new Peer(peerId, { debug: 0 });
 
-  peer.on('connection', (conn) => {
-    // Only allow 1 opponent at a time for 1v1 custom match
-    if (activeConn && activeConn.open) {
-      conn.on('open', () => {
-        conn.send({ type: 'ROOM_FULL' });
-        setTimeout(() => conn.close(), 150);
+      peer.on('open', () => {
+        if (!destroyed) onReady?.(code);
       });
-      return;
-    }
 
-    activeConn = conn;
+      peer.on('connection', (conn) => {
+        if (destroyed) {
+          conn.close();
+          return;
+        }
+        // Only allow 1 opponent at a time for 1v1 custom match
+        if (activeConn && activeConn.open) {
+          conn.on('open', () => {
+            conn.send({ type: 'ROOM_FULL' });
+            setTimeout(() => conn.close(), 150);
+          });
+          return;
+        }
 
-    conn.on('open', () => {
-      onGuestConnected?.();
+        activeConn = conn;
+
+        conn.on('open', () => {
+          if (!destroyed) onGuestConnected?.();
+        });
+
+        conn.on('data', (data) => {
+          if (!destroyed) onMessage?.(data);
+        });
+
+        conn.on('close', () => {
+          if (activeConn === conn) activeConn = null;
+          if (!destroyed) onDisconnect?.();
+        });
+
+        conn.on('error', (err) => {
+          if (!destroyed) onError?.(err?.message || 'Connection error');
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (destroyed) return;
+        if (err?.type === 'unavailable-id') {
+          onError?.('Room code collision — please try creating a new room.');
+        } else {
+          onError?.(err?.message || 'Could not reach P2P signaling server.');
+        }
+      });
+    })
+    .catch(() => {
+      if (!destroyed) {
+        onError?.('Failed to load multiplayer module. Check your connection.');
+      }
     });
-
-    conn.on('data', (data) => {
-      onMessage?.(data);
-    });
-
-    conn.on('close', () => {
-      if (activeConn === conn) activeConn = null;
-      onDisconnect?.();
-    });
-
-    conn.on('error', (err) => {
-      onError?.(err?.message || 'Connection error');
-    });
-  });
-
-  peer.on('error', (err) => {
-    if (err?.type === 'unavailable-id') {
-      onError?.('Room code collision — please try creating a new room.');
-    } else {
-      onError?.(err?.message || 'Could not reach P2P signaling server.');
-    }
-  });
 
   return {
     send(payload) {
@@ -103,13 +127,14 @@ export function createHostSession({
       }
     },
     destroy() {
+      destroyed = true;
       try {
         activeConn?.close();
       } catch {
         // ignore
       }
       try {
-        peer.destroy();
+        peer?.destroy();
       } catch {
         // ignore
       }
@@ -124,53 +149,68 @@ export function createGuestSession({
   onDisconnect,
   onError,
 }) {
-  const peer = new Peer(undefined, { debug: 0 });
+  let peer = null;
   let conn = null;
   let opened = false;
+  let destroyed = false;
   let timeoutId = null;
 
-  peer.on('open', () => {
-    conn = peer.connect(`${PEER_PREFIX}${code}`, { reliable: true });
+  loadPeerClass()
+    .then((Peer) => {
+      if (destroyed) return;
+      peer = new Peer(undefined, { debug: 0 });
 
-    timeoutId = setTimeout(() => {
-      if (!opened) {
-        onError?.('Room not found or host offline. Double-check the 6-letter code.');
+      peer.on('open', () => {
+        if (destroyed) return;
+        conn = peer.connect(`${PEER_PREFIX}${code}`, { reliable: true });
+
+        timeoutId = setTimeout(() => {
+          if (!opened && !destroyed) {
+            onError?.('Room not found or host offline. Double-check the 6-letter code.');
+          }
+        }, 10000);
+
+        conn.on('open', () => {
+          opened = true;
+          clearTimeout(timeoutId);
+          if (!destroyed) onConnected?.();
+        });
+
+        conn.on('data', (data) => {
+          if (destroyed) return;
+          if (data?.type === 'ROOM_FULL') {
+            onError?.('This 1v1 room is already full.');
+            return;
+          }
+          onMessage?.(data);
+        });
+
+        conn.on('close', () => {
+          clearTimeout(timeoutId);
+          if (!destroyed) onDisconnect?.();
+        });
+
+        conn.on('error', (err) => {
+          clearTimeout(timeoutId);
+          if (!destroyed) onError?.(err?.message || 'Connection failed.');
+        });
+      });
+
+      peer.on('error', (err) => {
+        clearTimeout(timeoutId);
+        if (destroyed) return;
+        if (err?.type === 'peer-unavailable') {
+          onError?.('Room not found! Check the code or ask host to create a room.');
+        } else {
+          onError?.(err?.message || 'Unable to connect to room.');
+        }
+      });
+    })
+    .catch(() => {
+      if (!destroyed) {
+        onError?.('Failed to load multiplayer module. Check your connection.');
       }
-    }, 10000);
-
-    conn.on('open', () => {
-      opened = true;
-      clearTimeout(timeoutId);
-      onConnected?.();
     });
-
-    conn.on('data', (data) => {
-      if (data?.type === 'ROOM_FULL') {
-        onError?.('This 1v1 room is already full.');
-        return;
-      }
-      onMessage?.(data);
-    });
-
-    conn.on('close', () => {
-      clearTimeout(timeoutId);
-      onDisconnect?.();
-    });
-
-    conn.on('error', (err) => {
-      clearTimeout(timeoutId);
-      onError?.(err?.message || 'Connection failed.');
-    });
-  });
-
-  peer.on('error', (err) => {
-    clearTimeout(timeoutId);
-    if (err?.type === 'peer-unavailable') {
-      onError?.('Room not found! Check the code or ask host to create a room.');
-    } else {
-      onError?.(err?.message || 'Unable to connect to room.');
-    }
-  });
 
   return {
     send(payload) {
@@ -179,6 +219,7 @@ export function createGuestSession({
       }
     },
     destroy() {
+      destroyed = true;
       clearTimeout(timeoutId);
       try {
         conn?.close();
@@ -186,7 +227,7 @@ export function createGuestSession({
         // ignore
       }
       try {
-        peer.destroy();
+        peer?.destroy();
       } catch {
         // ignore
       }

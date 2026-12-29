@@ -1,5 +1,5 @@
 import React from 'react';
-import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/prompts';
+import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/config';
 import { formatAltitude, getTierForAltitude } from '../utils/scoring';
 
 // Maps altitude (meters) smoothly to 0..1 progress across ALL 7 tiers (0m -> 250km+ with no early cap!)

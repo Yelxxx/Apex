@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RARITY_CONFIG } from '../data/prompts';
+import { RARITY_CONFIG } from '../data/config';
 import { formatAltitude, getTierForAltitude } from '../utils/scoring';
 
 // Convert altitude to a 0..700 "Apex Score" index for the bell curve visual

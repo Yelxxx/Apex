@@ -1,5 +1,5 @@
 import React from 'react';
-import { RARITY_CONFIG } from '../data/prompts.js';
+import { RARITY_CONFIG } from '../data/config.js';
 import { formatAltitude, getTierForAltitude } from '../utils/scoring.js';
 
 export default function VersusSummary({

@@ -24,6 +24,12 @@ body,
   color: var(--ink);
   font-family: 'Share Tech Mono', monospace;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  touch-action: manipulation;
 }
 
 /* =========================================================
@@ -32,6 +38,7 @@ body,
 .viewport-root {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   overflow-x: hidden;
   display: flex;
@@ -45,6 +52,7 @@ body,
   overflow: hidden;
   background: #07111d;
   pointer-events: none;
+  contain: layout style paint;
 }
 
 .world-canvas {
@@ -797,7 +805,8 @@ body,
   width: 100%;
   max-width: 560px;
   min-height: 100vh;
-  padding: 22px 20px 48px;
+  min-height: 100dvh;
+  padding: calc(22px + env(safe-area-inset-top, 0px)) 20px calc(48px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1218,6 +1227,55 @@ body,
   color: var(--cyan);
   background: rgba(125, 211, 252, 0.1);
   letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.kbd-mobile {
+  display: none;
+}
+
+/* Compact Mobile Altitude Progress Bar (hidden on desktop where edge-scale is visible) */
+.mobile-altitude-bar {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-alt-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.8px;
+  color: var(--ink-dim);
+}
+
+.mobile-alt-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  background: rgba(148, 175, 204, 0.18);
+  overflow: visible;
+}
+
+.mobile-alt-fill {
+  height: 100%;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+.mobile-alt-opp-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff3b5c;
+  border: 1px solid #07111d;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px #ff3b5c;
+  transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Feedback Strip */
@@ -2329,8 +2387,12 @@ body,
   text-shadow: none;
 }
 
+.viewport-root[data-theme='light'] .mobile-alt-track {
+  background: rgba(15, 23, 42, 0.15);
+}
+
 /* =========================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (TABLET, MOBILE, COMPACT PHONES)
    ========================================================= */
 @media (max-width: 880px) {
   .rarity-legend {
@@ -2345,23 +2407,163 @@ body,
     grid-template-columns: 1fr;
   }
 
-  .kite-string--opp,
-  .hero-kite--opp {
-    left: 14%;
-  }
   .stage-column {
-    padding: 56px 14px 40px;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+
+  .stage-header {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .stage-meta {
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+  }
+
+  .corner-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
+  }
+
+  .corner-icon--left {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 12px;
   }
 
   .corner-rail {
-    top: 14px;
-    right: 14px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: 12px;
     flex-direction: row;
+    gap: 6px;
+  }
+
+  .hero-watermark {
+    letter-spacing: 5px;
+    padding-left: 5px;
+  }
+
+  .hero-tagline {
+    font-size: 0.74rem;
+    letter-spacing: 1.2px;
+    line-height: 1.45;
+  }
+
+  .round-toggle {
+    max-width: 100%;
+  }
+
+  .seg-btn {
+    padding: 10px 13px;
+    font-size: 0.68rem;
+    min-height: 40px;
+  }
+
+  .launch-cta {
+    width: 100%;
+    max-width: 320px;
+    min-height: 46px;
+  }
+
+  .launch-cta--sm {
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+  }
+
+  .ghost-btn {
+    min-height: 42px;
+  }
+
+  .versus-name-input {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus (>= 16px required!) */
+  .terminal-input,
+  .room-code-input,
+  .versus-name-input {
+    font-size: 16px;
+  }
+
+  .play-stage {
+    gap: 12px;
+    margin-top: 2px;
+  }
+
+  .viewport-root[data-theme='light'] .play-stage,
+  .viewport-root[data-theme='light'] .summary-stage,
+  .viewport-root[data-theme='light'] .lobby-stage {
+    padding: 14px 14px;
+  }
+
+  .hero-big-num {
+    font-size: clamp(2.8rem, 11vw, 3.6rem);
+  }
+
+  .prompt-stage {
+    padding: 4px 0 2px;
+  }
+
+  .prompt-headline {
+    font-size: clamp(0.95rem, 4.4vw, 1.15rem);
+    line-height: 1.45;
+    margin-bottom: 4px;
+  }
+
+  .prompt-sub {
+    font-size: 0.8rem;
+  }
+
+  .mobile-altitude-bar {
+    display: flex;
+  }
+
+  .kbd-desktop {
+    display: none;
+  }
+
+  .kbd-mobile {
+    display: inline;
+  }
+
+  .suggestion-bar {
+    min-height: 44px;
+    padding: 10px 12px;
+    margin-top: -6px;
+  }
+
+  .duel-hud {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .duel-hud-player {
+    min-width: 0;
+  }
+
+  .duel-hud-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .duel-hud-alt {
+    font-size: clamp(1.5rem, 6.5vw, 2.05rem);
+  }
+
+  .kite-string--opp,
+  .hero-kite--opp {
+    left: 12%;
   }
 
   .kite-string,
   .hero-kite {
-    left: 86%;
+    left: 88%;
   }
 
   .kite-tracker-tag {
@@ -2378,10 +2580,43 @@ body,
 
   .terminal-submit {
     padding: 12px;
+    min-height: 44px;
   }
 
   .micro-stats {
     gap: 16px;
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .summary-actions {
+    flex-direction: column;
+  }
+
+  .summary-actions > button {
+    width: 100%;
+  }
+
+  .watermark-apex {
+    letter-spacing: 5px;
+    padding-left: 5px;
+  }
+
+  .ascent-log-chart {
+    height: 185px;
+    padding-left: 28px;
+  }
+
+  .lobby-code {
+    letter-spacing: 4px;
+  }
+
+  .lobby-copy-row {
+    width: 100%;
+  }
+
+  .lobby-copy-row > button {
+    flex: 1 1 140px;
   }
 
   .land-skyline-left,
@@ -2412,5 +2647,40 @@ body,
   .land-rooftops {
     width: 160px;
     right: 2%;
+  }
+}
+
+@media (max-width: 390px) {
+  .seg-btn {
+    padding: 8px 9px;
+    font-size: 0.62rem;
+    letter-spacing: 0.5px;
+  }
+
+  .corner-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .duel-row-cells {
+    gap: 4px;
+  }
+
+  .duel-ans {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-star.is-twinkle,
+  .art-sun,
+  .art-comet,
+  .art-ufo,
+  .art-blackhole,
+  .art-rocket,
+  .art-balloon,
+  .art-eagle,
+  .kite-sprite-wrap {
+    animation: none;
   }
 }

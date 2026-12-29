@@ -1,13 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AscentScene from './components/AscentScene';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import AscentScene, { altitudeToProgress } from './components/AscentScene';
 import {
   AscentLogChart,
   BearingCard,
   BellCurveChart,
   computeApexScore,
 } from './components/AscentCharts';
-import VersusSummary from './components/VersusSummary';
-import { PROMPTS, PROMPT_PACKS, RARITY_CONFIG } from './data/prompts';
+import { PROMPT_PACKS, RARITY_CONFIG } from './data/config';
+import { loadPromptBank, prefetchPromptBank } from './data/promptLoader';
+
+const VersusSummary = lazy(() => import('./components/VersusSummary'));
 import {
   buildShareText,
   evaluateAnswer,
@@ -105,6 +107,7 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [loadingDeck, setLoadingDeck] = useState(false);
   const [stats, setStats] = useState(loadStats);
 
   // Versus 1v1 custom room state
@@ -172,8 +175,9 @@ export default function App() {
     clearRoomParamFromUrl();
   }, []);
 
-  // Cleanup peer connection on unmount
+  // Cleanup peer connection on unmount & prefetch prompt bank during idle time
   useEffect(() => {
+    prefetchPromptBank();
     return () => {
       if (sessionRef.current) {
         sessionRef.current.destroy();
@@ -221,33 +225,39 @@ export default function App() {
   };
 
   // Start a synchronized Versus match from a list of prompt IDs
-  const beginVersusMatchFromDeck = useCallback((promptIds, pack, count) => {
-    const promptMap = new Map(PROMPTS.map((p) => [p.id, p]));
-    const resolvedDeck = promptIds.map((id) => promptMap.get(id)).filter(Boolean);
-    if (!resolvedDeck.length) return;
+  const beginVersusMatchFromDeck = useCallback(async (promptIds, pack, count) => {
+    setLoadingDeck(true);
+    try {
+      const { prompts } = await loadPromptBank();
+      const promptMap = new Map(prompts.map((p) => [p.id, p]));
+      const resolvedDeck = promptIds.map((id) => promptMap.get(id)).filter(Boolean);
+      if (!resolvedDeck.length) return;
 
-    setPromptPack(pack);
-    setRoundsCount(count);
-    setDeck(resolvedDeck);
-    setRoundIndex(0);
-    setInputValue('');
-    setAltitude(0);
-    setLastGain(0);
-    setMyBoostEvent(null);
-    setOppBoostEvent(null);
-    setOppAltitude(0);
-    setOppActiveRarity(null);
-    setCurrentFeedback(null);
-    setOppRoundLocks({});
-    setOppResults([]);
-    setTryAgainMsg('');
-    setTimeLeft(ROUND_TIME_SEC);
-    setRestLeft(REST_TIME_SEC);
-    setResults([]);
-    setCopied(false);
-    setRematchRequested(false);
-    setShowHelp(false);
-    setPhase('playing');
+      setPromptPack(pack);
+      setRoundsCount(count);
+      setDeck(resolvedDeck);
+      setRoundIndex(0);
+      setInputValue('');
+      setAltitude(0);
+      setLastGain(0);
+      setMyBoostEvent(null);
+      setOppBoostEvent(null);
+      setOppAltitude(0);
+      setOppActiveRarity(null);
+      setCurrentFeedback(null);
+      setOppRoundLocks({});
+      setOppResults([]);
+      setTryAgainMsg('');
+      setTimeLeft(ROUND_TIME_SEC);
+      setRestLeft(REST_TIME_SEC);
+      setResults([]);
+      setCopied(false);
+      setRematchRequested(false);
+      setShowHelp(false);
+      setPhase('playing');
+    } finally {
+      setLoadingDeck(false);
+    }
   }, []);
 
   // Handle incoming P2P messages from opponent
@@ -406,19 +416,25 @@ export default function App() {
   };
 
   // Host starts or rematches the 1v1 duel
-  const handleHostStartDuel = () => {
-    if (pvpRole !== 'host' || !oppConnected || !sessionRef.current) return;
+  const handleHostStartDuel = async () => {
+    if (pvpRole !== 'host' || !oppConnected || !sessionRef.current || loadingDeck) return;
     playSfx('click', muted);
-    const selected = pickPrompts(PROMPTS, roundsCount, promptPack);
-    const promptIds = selected.map((p) => p.id);
-    sessionRef.current.send({
-      type: 'START_MATCH',
-      promptIds,
-      pack: promptPack,
-      roundsCount,
-      hostName: myDisplayName,
-    });
-    beginVersusMatchFromDeck(promptIds, promptPack, roundsCount);
+    setLoadingDeck(true);
+    try {
+      const { prompts } = await loadPromptBank();
+      const selected = pickPrompts(prompts, roundsCount, promptPack);
+      const promptIds = selected.map((p) => p.id);
+      sessionRef.current?.send({
+        type: 'START_MATCH',
+        promptIds,
+        pack: promptPack,
+        roundsCount,
+        hostName: myDisplayName,
+      });
+      await beginVersusMatchFromDeck(promptIds, promptPack, roundsCount);
+    } finally {
+      setLoadingDeck(false);
+    }
   };
 
   const handleRequestRematch = () => {
@@ -589,27 +605,34 @@ export default function App() {
     return () => clearTimeout(id);
   }, [phase, roundResolved, restLeft, advanceRound]);
 
-  const startSoloMatch = (count = roundsCount, pack = promptPack) => {
+  const startSoloMatch = async (count = roundsCount, pack = promptPack) => {
+    if (loadingDeck) return;
     playSfx('click', muted);
     destroyPvpSession();
     setGameMode('solo');
-    const selected = pickPrompts(PROMPTS, count, pack);
-    setRoundsCount(count);
-    setPromptPack(pack);
-    setDeck(selected);
-    setRoundIndex(0);
-    setInputValue('');
-    setAltitude(0);
-    setLastGain(0);
-    setMyBoostEvent(null);
-    setCurrentFeedback(null);
-    setTryAgainMsg('');
-    setTimeLeft(ROUND_TIME_SEC);
-    setRestLeft(REST_TIME_SEC);
-    setResults([]);
-    setCopied(false);
-    setShowHelp(false);
-    setPhase('playing');
+    setLoadingDeck(true);
+    try {
+      const { prompts } = await loadPromptBank();
+      const selected = pickPrompts(prompts, count, pack);
+      setRoundsCount(count);
+      setPromptPack(pack);
+      setDeck(selected);
+      setRoundIndex(0);
+      setInputValue('');
+      setAltitude(0);
+      setLastGain(0);
+      setMyBoostEvent(null);
+      setCurrentFeedback(null);
+      setTryAgainMsg('');
+      setTimeLeft(ROUND_TIME_SEC);
+      setRestLeft(REST_TIME_SEC);
+      setResults([]);
+      setCopied(false);
+      setShowHelp(false);
+      setPhase('playing');
+    } finally {
+      setLoadingDeck(false);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -942,9 +965,10 @@ export default function App() {
                 <button
                   type="button"
                   className="launch-cta"
+                  disabled={loadingDeck}
                   onClick={() => startSoloMatch(roundsCount, promptPack)}
                 >
-                  BEGIN ASCENT ▲
+                  {loadingDeck ? 'LOADING DECK...' : 'BEGIN ASCENT ▲'}
                 </button>
 
                 <div className="micro-stats">
@@ -1164,10 +1188,14 @@ export default function App() {
                 <button
                   type="button"
                   className="launch-cta"
-                  disabled={!oppConnected}
+                  disabled={!oppConnected || loadingDeck}
                   onClick={handleHostStartDuel}
                 >
-                  {oppConnected ? 'START 1v1 DUEL ⚔' : 'WAITING FOR FRIEND...'}
+                  {loadingDeck
+                    ? 'LOADING DECK...'
+                    : oppConnected
+                      ? 'START 1v1 DUEL ⚔'
+                      : 'WAITING FOR FRIEND...'}
                 </button>
               )}
               <button type="button" className="ghost-btn" onClick={returnToMenu}>
@@ -1219,6 +1247,32 @@ export default function App() {
                 </div>
               </div>
             )}
+
+            {/* Compact Mobile-Only Altitude Progress Strip (replaces right edge ruler on phones) */}
+            <div className="mobile-altitude-bar" aria-hidden="true">
+              <div className="mobile-alt-meta">
+                <span style={{ color: currentTier.accent }}>{currentTier.name}</span>
+                <span>{formatAltitude(altitude)} / 80km+</span>
+              </div>
+              <div className="mobile-alt-track">
+                <div
+                  className="mobile-alt-fill"
+                  style={{
+                    width: `${altitudeToProgress(altitude) * 100}%`,
+                    background:
+                      activeRarity && RARITY_CONFIG[activeRarity]
+                        ? RARITY_CONFIG[activeRarity].color
+                        : '#38bdf8',
+                  }}
+                />
+                {isVersus && (
+                  <span
+                    className="mobile-alt-opp-dot"
+                    style={{ left: `${altitudeToProgress(oppAltitude) * 100}%` }}
+                  />
+                )}
+              </div>
+            </div>
 
             {/* Thin 25s Countdown Bar */}
             <div className="timer-block">
@@ -1280,7 +1334,10 @@ export default function App() {
                 <span className="suggestion-text">
                   ↳ CLOSE MATCH: <strong>{suggestion}</strong>
                 </span>
-                <kbd className="tab-kbd">TAB</kbd>
+                <kbd className="tab-kbd">
+                  <span className="kbd-desktop">TAB</span>
+                  <span className="kbd-mobile">TAP</span>
+                </kbd>
               </button>
             )}
 
@@ -1420,24 +1477,26 @@ export default function App() {
         {/* PHASE 3: SUMMARY SCREEN (SOLO OR VERSUS) */}
         {phase === 'summary' &&
           (isVersus ? (
-            <VersusSummary
-              myName={myDisplayName}
-              oppName={oppName}
-              myAltitude={altitude}
-              oppAltitude={oppAltitude}
-              myResults={results}
-              oppResults={oppResults}
-              isHost={pvpRole === 'host'}
-              oppConnected={oppConnected}
-              rematchRequested={rematchRequested}
-              copied={copied}
-              packLabel={activePackMeta.label}
-              roundsCount={deck.length}
-              onShare={handleCopyShare}
-              onRematch={handleHostStartDuel}
-              onRequestRematch={handleRequestRematch}
-              onLeave={returnToMenu}
-            />
+            <Suspense fallback={<div className="lobby-status">⏳ LOADING DUEL SUMMARY...</div>}>
+              <VersusSummary
+                myName={myDisplayName}
+                oppName={oppName}
+                myAltitude={altitude}
+                oppAltitude={oppAltitude}
+                myResults={results}
+                oppResults={oppResults}
+                isHost={pvpRole === 'host'}
+                oppConnected={oppConnected}
+                rematchRequested={rematchRequested}
+                copied={copied}
+                packLabel={activePackMeta.label}
+                roundsCount={deck.length}
+                onShare={handleCopyShare}
+                onRematch={handleHostStartDuel}
+                onRequestRematch={handleRequestRematch}
+                onLeave={returnToMenu}
+              />
+            </Suspense>
           ) : (
             <section className="summary-stage">
               <div className="summary-score-row">

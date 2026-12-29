@@ -1,5 +1,12 @@
-import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/prompts.js';
-import { PROMPT_EASTER_EGGS } from '../data/easterEggs.js';
+import { ALTITUDE_TIERS, RARITY_CONFIG } from '../data/config.js';
+
+let activeEasterEggs = {};
+
+export function setEasterEggsBank(eggsMap) {
+  if (eggsMap && typeof eggsMap === 'object') {
+    activeEasterEggs = eggsMap;
+  }
+}
 
 export function normalizeText(str) {
   return String(str || '')
@@ -34,7 +41,7 @@ function levenshtein(a, b) {
   return matrix[a.length][b.length];
 }
 
-export function evaluateAnswer(rawInput, promptObj) {
+export function evaluateAnswer(rawInput, promptObj, easterEggsMap = null) {
   const input = normalizeText(rawInput);
   if (!input) {
     return {
@@ -48,7 +55,8 @@ export function evaluateAnswer(rawInput, promptObj) {
   }
 
   // 1. Check secret Easter Eggs for this prompt first!
-  const eggs = PROMPT_EASTER_EGGS[promptObj.id] || [];
+  const eggsSource = easterEggsMap || activeEasterEggs;
+  const eggs = eggsSource[promptObj.id] || [];
   for (const egg of eggs) {
     const eggCandidates = [egg.label, ...(egg.aliases || [])].map(normalizeText);
     for (const cand of eggCandidates) {
