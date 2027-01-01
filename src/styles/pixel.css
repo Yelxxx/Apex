@@ -2024,6 +2024,17 @@ input {
   gap: 12px;
 }
 
+.invite-banner {
+  width: 100%;
+  background: var(--surface);
+  border: 1px dashed var(--cyan);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 .versus-box {
   background: var(--surface);
   border: 1px solid var(--hairline);

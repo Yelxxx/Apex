@@ -120,6 +120,7 @@ export default function App() {
   const [roomCode, setRoomCode] = useState('');
   const [pvpRole, setPvpRole] = useState(null); // 'host' | 'guest'
   const [pvpStatus, setPvpStatus] = useState('idle'); // 'idle' | 'creating' | 'waiting' | 'connecting' | 'connected' | 'error'
+  const [pvpStatusNote, setPvpStatusNote] = useState('');
   const [pvpError, setPvpError] = useState('');
   const [oppConnected, setOppConnected] = useState(false);
   const [oppName, setOppName] = useState('FRIEND');
@@ -168,6 +169,7 @@ export default function App() {
     setRoomCode('');
     setPvpRole(null);
     setPvpStatus('idle');
+    setPvpStatusNote('');
     setPvpError('');
     setOppConnected(false);
     setOppName('FRIEND');
@@ -377,6 +379,7 @@ export default function App() {
     setPvpRole('host');
     setRoomCode(code);
     setPvpStatus('creating');
+    setPvpStatusNote('');
     setPvpError('');
     setPhase('lobby');
 
@@ -384,11 +387,18 @@ export default function App() {
       code,
       onReady: () => {
         setPvpStatus('waiting');
+        setPvpStatusNote('');
+        setPvpError('');
+      },
+      onStatus: (note) => {
+        setPvpStatusNote(note || '');
       },
       onGuestConnected: () => {
         playSfx('rare', latestRef.current.muted);
         setOppConnected(true);
         setPvpStatus('connected');
+        setPvpStatusNote('');
+        setPvpError('');
         const hostLabel = (latestRef.current.playerName.trim() || 'HOST').toUpperCase();
         sessionRef.current?.send({
           type: 'LOBBY_STATE',
@@ -413,16 +423,15 @@ export default function App() {
     });
   };
 
-  // Guest: Join friend's custom 1v1 room
-  const handleJoinRoom = (e) => {
-    if (e) e.preventDefault();
+  // Guest: Join friend's custom 1v1 room (accepts optional override code for 1-tap retry / invite link)
+  const joinRoomWithCode = (rawCode) => {
     if (isOffline) {
       setPvpError('1v1 Versus needs internet — Solo Mode works 100% offline!');
       return;
     }
-    const cleaned = sanitizeRoomCode(joinCodeInput);
+    const cleaned = sanitizeRoomCode(rawCode);
     if (cleaned.length < 4) {
-      setPvpError('Enter the 6-character room code from your friend.');
+      setPvpError('Enter the 6-character room code (or paste the invite link) from your friend.');
       return;
     }
 
@@ -431,18 +440,29 @@ export default function App() {
     setGameMode('versus');
     setPvpRole('guest');
     setRoomCode(cleaned);
+    setJoinCodeInput(cleaned);
     setPvpStatus('connecting');
+    setPvpStatusNote('');
     setPvpError('');
     setPhase('lobby');
 
     sessionRef.current = createGuestSession({
       code: cleaned,
+      onStatus: (note) => {
+        setPvpStatusNote(note || '');
+      },
       onConnected: () => {
         playSfx('rare', latestRef.current.muted);
         setOppConnected(true);
         setPvpStatus('connected');
+        setPvpStatusNote('');
+        setPvpError('');
         const guestLabel = (latestRef.current.playerName.trim() || 'GUEST').toUpperCase();
         sessionRef.current?.send({ type: 'HELLO', name: guestLabel });
+        // Send a second HELLO 1s later in case Host finished opening slightly after Guest
+        setTimeout(() => {
+          sessionRef.current?.send({ type: 'HELLO', name: guestLabel });
+        }, 1000);
       },
       onMessage: handlePvpMessage,
       onDisconnect: () => {
@@ -456,6 +476,11 @@ export default function App() {
         setPvpError(errMsg);
       },
     });
+  };
+
+  const handleJoinRoom = (e) => {
+    if (e) e.preventDefault();
+    joinRoomWithCode(joinCodeInput);
   };
 
   // Host updates lobby settings live for Guest
@@ -1073,6 +1098,20 @@ export default function App() {
                   />
                 </div>
 
+                {/* 1-Tap Invite Banner when arriving via ?room=XXXXXX link */}
+                {initialInviteCode && joinCodeInput === initialInviteCode && (
+                  <div className="invite-banner">
+                    <span className="selector-kicker">INVITE LINK DETECTED</span>
+                    <button
+                      type="button"
+                      className="launch-cta"
+                      onClick={() => joinRoomWithCode(joinCodeInput)}
+                    >
+                      JOIN ROOM {joinCodeInput} ▲
+                    </button>
+                  </div>
+                )}
+
                 <div className="versus-split">
                   {/* Host Side */}
                   <div className="versus-box">
@@ -1122,13 +1161,12 @@ export default function App() {
                     <input
                       type="text"
                       className="terminal-input room-code-input"
-                      placeholder="6-LETTER CODE"
+                      placeholder="CODE OR LINK"
                       value={joinCodeInput}
                       onChange={(e) => {
                         setJoinCodeInput(sanitizeRoomCode(e.target.value));
                         setPvpError('');
                       }}
-                      maxLength={6}
                     />
                     <button
                       type="submit"
@@ -1242,11 +1280,15 @@ export default function App() {
             )}
             {pvpStatus === 'waiting' && (
               <div className="lobby-status">
-                ⏳ SHARE THE INVITE LINK OR CODE — WAITING FOR YOUR FRIEND...
+                {pvpStatusNote
+                  ? `⏳ ${pvpStatusNote}`
+                  : '⏳ SHARE THE INVITE LINK OR CODE — KEEP THIS SCREEN OPEN WHILE WAITING!'}
               </div>
             )}
             {pvpStatus === 'connecting' && (
-              <div className="lobby-status">⏳ CONNECTING TO ROOM {roomCode}...</div>
+              <div className="lobby-status">
+                ⏳ {pvpStatusNote || `CONNECTING TO ROOM ${roomCode}...`}
+              </div>
             )}
             {pvpStatus === 'connected' && pvpRole === 'guest' && (
               <div className="lobby-status is-ok">
@@ -1256,7 +1298,7 @@ export default function App() {
             {pvpError && <div className="retry-line">✕ {pvpError}</div>}
 
             <div className="summary-actions">
-              {pvpRole === 'host' && (
+              {pvpRole === 'host' && pvpStatus !== 'error' && (
                 <button
                   type="button"
                   className="launch-cta"
@@ -1268,6 +1310,24 @@ export default function App() {
                     : oppConnected
                       ? 'START 1v1 DUEL ⚔'
                       : 'WAITING FOR FRIEND...'}
+                </button>
+              )}
+              {pvpRole === 'host' && pvpStatus === 'error' && (
+                <button
+                  type="button"
+                  className="launch-cta launch-cta--sm"
+                  onClick={handleCreateRoom}
+                >
+                  ↻ NEW ROOM
+                </button>
+              )}
+              {pvpRole === 'guest' && pvpStatus === 'error' && (
+                <button
+                  type="button"
+                  className="launch-cta launch-cta--sm"
+                  onClick={() => joinRoomWithCode(roomCode)}
+                >
+                  ↻ RETRY ROOM {roomCode}
                 </button>
               )}
               <button type="button" className="ghost-btn" onClick={returnToMenu}>

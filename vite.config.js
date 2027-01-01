@@ -28,8 +28,6 @@ function apexPwaPlugin() {
       const assetsDir = path.join(distDir, 'assets');
       if (fs.existsSync(assetsDir)) {
         for (const file of fs.readdirSync(assetsDir).sort()) {
-          // Skip online-only PeerJS chunk from offline precache; cache everything needed for Solo offline!
-          if (file.startsWith('peerjs-vendor-')) continue;
           if (file.endsWith('.js') || file.endsWith('.css')) {
             precache.push(`/assets/${file}`);
           }
